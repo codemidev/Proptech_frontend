@@ -7,6 +7,7 @@ import { ArrowLeft, LoaderCircle, Minus, Plus, ShoppingBag, Trash2, Upload, X } 
 import { apiFetch, resolveMediaUrl } from "@/lib/api";
 
 type Api<T> = { success: boolean; data: T; message?: string };
+type ProductCategory = { id: string; name: string; slug: string; kind: string; description: string | null };
 type Product = {
   id: string; title: string; slug: string; description: string | null; price: string | number;
   currency: string; quantityAvailable: number; images: string[];
@@ -38,6 +39,8 @@ const money = (amount: string | number, currency = "NGN") => new Intl.NumberForm
 export default function MarketplaceShopPage() {
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<ProductCategory[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState("");
   const [cart, setCart] = useState<Cart | null>(null);
   const [options, setOptions] = useState<PaymentOptions>({ flutterwaveEnabled: true, kuunEnabled: false });
   const [instructions, setInstructions] = useState<Obligation[]>([]);
@@ -53,11 +56,15 @@ export default function MarketplaceShopPage() {
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
-      const [listing, paymentOptions] = await Promise.all([
-        apiFetch<Api<Listing>>("/api/v1/marketplace/products?page=1&limit=50", getToken),
+      const params = new URLSearchParams({ page: "1", limit: "50", kind: "PRODUCT" });
+      if (selectedCategory) params.set("category", selectedCategory);
+      const [listing, paymentOptions, categoryResult] = await Promise.all([
+        apiFetch<Api<Listing>>(`/api/v1/marketplace/products?${params.toString()}`, getToken),
         apiFetch<Api<PaymentOptions>>("/api/v1/marketplace/payment-options", getToken),
+        apiFetch<Api<ProductCategory[]>>("/api/v1/marketplace/categories", getToken),
       ]);
       setProducts(listing.data.products || []);
+      setCategories((categoryResult.data || []).filter(category => category.kind === "PRODUCT" || category.kind === "SMART_HOME"));
       setOptions(paymentOptions.data);
       if (isSignedIn) {
         const [cartResult, paymentResult] = await Promise.all([
@@ -76,7 +83,7 @@ export default function MarketplaceShopPage() {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Marketplace products could not be loaded.");
     } finally { setLoading(false); }
-  }, [getToken, isSignedIn]);
+  }, [getToken, isSignedIn, selectedCategory]);
 
   useEffect(() => { if (isLoaded) void load(); }, [isLoaded, load]);
 
@@ -169,8 +176,12 @@ export default function MarketplaceShopPage() {
         </div>
         {error && <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
         {notice && <div role="status" className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</div>}
+        <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-black">Browse product categories</h2><p className="mt-1 text-xs text-slate-500">Choose a category to see matching products as merchants add them.</p></div><button type="button" onClick={() => setSelectedCategory("")} className={`rounded-full px-3 py-2 text-xs font-bold ${selectedCategory ? "border border-slate-200 text-slate-600" : "bg-[#FACC15] text-black"}`}>All products</button></div>
+          <div className="mt-4 flex flex-wrap gap-2">{categories.map(category => <button key={category.id} type="button" onClick={() => setSelectedCategory(current => current === category.slug ? "" : category.slug)} className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${selectedCategory === category.slug ? "border-[#1A3C6E] bg-[#1A3C6E] text-white" : "border-slate-200 bg-slate-50 text-slate-700 hover:border-[#FACC15] hover:bg-yellow-50"}`}>{category.name}</button>)}</div>
+        </section>
         {loading ? <div className="flex justify-center py-24 text-sm text-slate-500"><LoaderCircle className="mr-2 animate-spin"/>Loading products…</div> :
-          products.length === 0 ? <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-500">No products are available yet.</div> :
+          products.length === 0 ? <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center"><h2 className="font-bold text-slate-800">No products available yet</h2><p className="mt-2 text-sm text-slate-500">{selectedCategory ? "There are no approved products in this category yet." : "Our merchants are preparing their stores. Products will appear here after they are added and approved by Aviritech."} Browse the categories above and check back soon.</p></div> :
           <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {products.map(product=><article key={product.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
               <div className="aspect-[4/3] bg-slate-100">{product.images?.[0] ? <img src={resolveMediaUrl(product.images[0])} alt={product.title} className="h-full w-full object-cover"/> : <div className="flex h-full items-center justify-center text-sm text-slate-400">No product image</div>}</div>
