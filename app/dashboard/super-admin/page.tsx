@@ -158,6 +158,12 @@ export default function SuperAdminDashboard() {
         {error && <div role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
         {notice && <div role="status" className="mt-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{notice}</div>}
 
+        <section className="mt-7 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-xs font-bold uppercase tracking-wide text-slate-500">Platform administrators</p><p className="mt-2 text-3xl font-black">{admins.length}</p><p className="mt-1 text-xs text-slate-500">Delegated admin accounts</p></div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-xs font-bold uppercase tracking-wide text-slate-500">Active administrators</p><p className="mt-2 text-3xl font-black">{admins.filter(admin => admin.isActive).length}</p><p className="mt-1 text-xs text-slate-500">Accounts currently enabled</p></div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-xs font-bold uppercase tracking-wide text-slate-500">Outstanding invitations</p><p className="mt-2 text-3xl font-black">{invitations.length}</p><p className="mt-1 text-xs text-slate-500">Pending or failed delivery</p></div>
+        </section>
+
         {adminHandoff && (
           <section className="mt-7 rounded-2xl border border-yellow-300 bg-yellow-50 p-5 shadow-sm sm:p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
