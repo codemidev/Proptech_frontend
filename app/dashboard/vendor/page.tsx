@@ -294,10 +294,7 @@ export default function VendorDashboard() {
               <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">{vendor.status}</span>
             </div>
 
-            {vendor.type !== "MERCHANT" ? (
-              <p className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Kuun receiving-account setup is currently available for Marketplace merchant profiles.</p>
-            ) : (
-              <>
+            <>
                 <div className="mt-6 rounded-2xl border border-[#FACC15]/40 bg-gradient-to-r from-[#FFF8D8] to-white p-4">
                   <div className="flex items-center gap-2 font-bold text-amber-950"><BadgeCheck size={18} />Kuun account details</div>
                   <p className="mt-1 text-sm leading-6 text-amber-900">Enter the account name and account number registered with Kuun. These details belong to your merchant profile and are not displayed on public product listings.</p>
@@ -317,8 +314,7 @@ export default function VendorDashboard() {
                     <span className="text-xs text-slate-500">You can update these details later.</span>
                   </div>
                 </form>
-              </>
-            )}
+            </>
           </section>
         ) : (
           <section className="mt-7 max-w-3xl rounded-2xl border border-slate-200 bg-white p-6">
