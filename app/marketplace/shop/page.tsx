@@ -46,6 +46,9 @@ export default function MarketplaceShopPage() {
   const [instructions, setInstructions] = useState<Obligation[]>([]);
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState("");
+  const [deliveryCoordinates, setDeliveryCoordinates] = useState<{ latitude: number; longitude: number; accuracy: number } | null>(null);
+  const [deliveryOption, setDeliveryOption] = useState<"MANUAL" | "CURRENT_LOCATION">("MANUAL");
+  const [locating, setLocating] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"FLUTTERWAVE" | "KUUN">("FLUTTERWAVE");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
@@ -123,14 +126,50 @@ export default function MarketplaceShopPage() {
     setCart(result.data);
   }
 
+  function useCurrentLocation() {
+    if (!navigator.geolocation) {
+      setError("Location services are not available in this browser. Enter your delivery address instead.");
+      return;
+    }
+    setLocating(true);
+    setError("");
+    navigator.geolocation.getCurrentPosition(
+      position => {
+        const latitude = Number(position.coords.latitude.toFixed(7));
+        const longitude = Number(position.coords.longitude.toFixed(7));
+        const accuracy = Math.round(position.coords.accuracy);
+        setDeliveryCoordinates({ latitude, longitude, accuracy });
+        setDeliveryOption("CURRENT_LOCATION");
+        setAddress(`GPS location: ${latitude}, ${longitude}`);
+        setNotice("Your delivery location has been captured. Add a landmark or directions if helpful.");
+        setLocating(false);
+      },
+      geoError => {
+        setLocating(false);
+        setError(geoError.code === geoError.PERMISSION_DENIED
+          ? "Location permission was denied. Enable location access or enter your address manually."
+          : "Your current location could not be determined. Please try again or enter your address manually.");
+      },
+      { enableHighAccuracy: true, maximumAge: 30000, timeout: 20000 },
+    );
+  }
+
   async function checkout() {
-    if (!address.trim() || address.trim().length < 8) { setError("Enter a complete delivery address."); return; }
+    if ((!address.trim() || address.trim().length < 8) && !deliveryCoordinates) { setError("Enter a complete delivery address or use your current location."); return; }
     if (paymentMethod === "KUUN" && !options.kuunEnabled) { setError("Kuun checkout is not yet configured by Aviritech."); return; }
     setBusy("checkout"); setError(""); setNotice("");
     try {
       const result = await apiFetch<Api<CheckoutResult>>("/api/v1/marketplace/checkout", getToken, {
         method: "POST",
-        body: JSON.stringify({ deliveryAddress: address.trim(), ...(phone.trim() ? { deliveryPhone: phone.trim() } : {}), paymentMethod }),
+        body: JSON.stringify({
+          deliveryAddress: address.trim(),
+          ...(phone.trim() ? { deliveryPhone: phone.trim() } : {}),
+          ...(deliveryCoordinates ? {
+            deliveryLatitude: deliveryCoordinates.latitude,
+            deliveryLongitude: deliveryCoordinates.longitude,
+          } : {}),
+          paymentMethod,
+        }),
       });
       if (result.data.paymentMethod === "FLUTTERWAVE" && result.data.paymentLink) {
         window.location.assign(result.data.paymentLink);
@@ -184,7 +223,7 @@ export default function MarketplaceShopPage() {
           products.length === 0 ? <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center"><h2 className="font-bold text-slate-800">No products available yet</h2><p className="mt-2 text-sm text-slate-500">{selectedCategory ? "There are no approved products in this category yet." : "Our merchants are preparing their stores. Products will appear here after they are added and approved by Aviritech."} Browse the categories above and check back soon.</p></div> :
           <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {products.map(product=><article key={product.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <div className="aspect-[4/3] bg-slate-100">{product.images?.[0] ? <img src={resolveMediaUrl(product.images[0])} alt={product.title} className="h-full w-full object-cover"/> : <div className="flex h-full items-center justify-center text-sm text-slate-400">No product image</div>}</div>
+              <div className="aspect-[4/3] bg-slate-100">{product.images?.[0] ? <img src={resolveMediaUrl(product.images[0])} alt={product.title} onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = "/brand/aviritech-logo.svg"; event.currentTarget.className = "h-full w-full bg-white object-contain p-8"; }} className="h-full w-full object-cover"/> : <div className="flex h-full items-center justify-center text-sm text-slate-400">No product image</div>}</div>
               <div className="p-4">
                 <p className="text-[11px] font-bold uppercase tracking-wide text-[#1A3C6E]">{product.category.name}</p>
                 <h2 className="mt-1 line-clamp-2 font-black">{product.title}</h2>
@@ -228,7 +267,19 @@ export default function MarketplaceShopPage() {
           </div>
           <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-4"><span className="text-sm text-slate-500">Products subtotal</span><strong>{money(subtotal)}</strong></div>
           <div className="mt-4 grid gap-3">
-            <label className="text-sm font-semibold">Delivery address<textarea value={address} onChange={e=>setAddress(e.target.value)} rows={3} className={field+" mt-1"} placeholder="Enter full delivery address"/></label>
+            <div>
+              <p className="text-sm font-semibold">Delivery address</p>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <button type="button" onClick={useCurrentLocation} disabled={locating} aria-pressed={deliveryOption === "CURRENT_LOCATION"} className={`rounded-xl border px-3 py-3 text-left text-xs font-bold transition disabled:opacity-50 ${deliveryOption === "CURRENT_LOCATION" ? "border-yellow-500 bg-yellow-50 text-black" : "border-slate-200 bg-white text-slate-600 hover:border-yellow-400"}`}>
+                  <span className="block text-base" aria-hidden="true">⌖</span>{locating ? "Finding location…" : "Use current location"}
+                </button>
+                <button type="button" onClick={() => { setDeliveryOption("MANUAL"); setDeliveryCoordinates(null); setAddress(""); }} aria-pressed={deliveryOption === "MANUAL"} className={`rounded-xl border px-3 py-3 text-left text-xs font-bold transition ${deliveryOption === "MANUAL" ? "border-yellow-500 bg-yellow-50 text-black" : "border-slate-200 bg-white text-slate-600 hover:border-yellow-400"}`}>
+                  <span className="block text-base" aria-hidden="true">✎</span>Enter address manually
+                </button>
+              </div>
+              <label className="mt-3 block text-sm font-semibold">Delivery address or location details<textarea value={address} onChange={e=>setAddress(e.target.value)} rows={3} className={field+" mt-1"} placeholder={deliveryOption === "CURRENT_LOCATION" ? "GPS location captured. Add a landmark or directions if helpful." : "House number, street, area and city"}/></label>
+              {deliveryCoordinates && <p className="mt-2 text-xs font-medium text-emerald-700">GPS pin saved · accuracy about ±{deliveryCoordinates.accuracy} m. Coordinates will be attached to the order for dispatch.</p>}
+            </div>
             <label className="text-sm font-semibold">Delivery phone (optional)<input value={phone} onChange={e=>setPhone(e.target.value)} className={field+" mt-1"} placeholder="Contact phone"/></label>
           </div>
           <div className="mt-5">
