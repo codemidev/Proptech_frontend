@@ -42,26 +42,31 @@ export function resolveMediaUrl(
 ): string {
   const mediaUrl = String(value ?? "").trim();
 
-  if (!mediaUrl) {
-    return "";
-  }
+  if (!mediaUrl) return "";
+  if (mediaUrl.startsWith("data:") || mediaUrl.startsWith("blob:")) return mediaUrl;
 
-  if (
-    /^https?:\/\//i.test(mediaUrl) ||
-    mediaUrl.startsWith("data:") ||
-    mediaUrl.startsWith("blob:")
-  ) {
+  const configuredBaseUrl = getApiBaseUrl();
+  const mediaBaseUrl = configuredBaseUrl || (
+    process.env.NODE_ENV === "production"
+      ? "https://proptech-mono-repo.onrender.com"
+      : ""
+  );
+
+  if (/^https?:\/\//i.test(mediaUrl)) {
+    try {
+      const parsedMediaUrl = new URL(mediaUrl);
+      if (["localhost", "127.0.0.1", "0.0.0.0"].includes(parsedMediaUrl.hostname)) {
+        return `${mediaBaseUrl}${parsedMediaUrl.pathname}`;
+      }
+    } catch {
+      return mediaUrl;
+    }
     return mediaUrl;
   }
 
-  const baseUrl = getApiBaseUrl();
-  const path = mediaUrl.startsWith("/")
-    ? mediaUrl
-    : `/${mediaUrl}`;
-
-  return `${baseUrl}${path}`;
+  const path = mediaUrl.startsWith("/") ? mediaUrl : `/${mediaUrl}`;
+  return `${mediaBaseUrl}${path}`;
 }
-
 /**
  * Removes invisible/control Unicode characters that cannot legally
  * appear inside HTTP header values.
