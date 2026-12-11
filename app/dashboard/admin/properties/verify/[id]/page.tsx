@@ -89,6 +89,7 @@ export default function AdminPropertySubmissionReviewPage() {
   const [busy, setBusy] = useState(true);
   const [action, setAction] = useState<"" | "approve" | "reject">("");
   const [reason, setReason] = useState("");
+  const [reviewConfirmed, setReviewConfirmed] = useState(false);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
@@ -97,6 +98,7 @@ export default function AdminPropertySubmissionReviewPage() {
     setError("");
     try {
       const response = await apiFetch<ApiResponse>("/api/v1/admin/properties/" + encodeURIComponent(id), getToken);
+      setReviewConfirmed(false);
       setProperty(response.data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load the property submission.");
@@ -110,6 +112,10 @@ export default function AdminPropertySubmissionReviewPage() {
   useEffect(() => { void load(); }, [load]);
 
   async function review(decision: "approve" | "reject") {
+    if (decision === "approve" && !reviewConfirmed) {
+      setError("Confirm that you have reviewed the full property information before approving.");
+      return;
+    }
     if (decision === "reject" && !reason.trim()) {
       setError("Enter a reason before rejecting this submission.");
       return;
@@ -225,9 +231,13 @@ export default function AdminPropertySubmissionReviewPage() {
             <div className="space-y-4"><Field label="Current status" value={property.status} /><Field label="Creation workflow status" value={property.creationStatus} /><Field label="Submitted" value={date(property.createdAt)} /><Field label="Last updated" value={date(property.updatedAt)} /><Field label="Verified" value={property.verified ? "Yes" : "No"} /><Field label="Published" value={property.published ? "Yes" : "No"} /><Field label="Featured" value={property.featured ? "Yes" : "No"} /><Field label="Organization" value={property.organization?.name} /><Field label="Assigned agent" value={property.agent ? [property.agent.firstName, property.agent.lastName].filter(Boolean).join(" ") || property.agent.email : null} /></div>
           </Section>
           <Section title="Administrator decision">
+            <label className="mb-4 flex items-start gap-3 rounded-xl border border-yellow-200 bg-yellow-50 p-3 text-sm text-slate-800">
+              <input type="checkbox" checked={reviewConfirmed} onChange={event => setReviewConfirmed(event.target.checked)} className="mt-1 h-4 w-4 accent-yellow-500" />
+              <span>I have reviewed the owner, property details, address, pricing, photos, videos, supporting documents and location. I confirm this submission is ready for approval.</span>
+            </label>
             <label htmlFor="rejection-reason" className="mb-2 block text-sm font-semibold text-slate-700">Rejection reason (required when rejecting)</label>
             <textarea id="rejection-reason" value={reason} onChange={event => setReason(event.target.value)} rows={4} placeholder="Explain what needs correction or why this submission cannot be approved." className="w-full rounded-xl border border-slate-300 p-3 text-sm outline-none focus:border-[#FACC15] focus:ring-2 focus:ring-[#FACC15]/30" />
-            <div className="mt-4 grid gap-2"><button type="button" disabled={!!action || property.status !== "PENDING_APPROVAL"} onClick={() => void review("approve")} className="rounded-xl bg-[#FACC15] px-4 py-3 text-sm font-bold text-[#1A3C6E] shadow-sm transition hover:bg-[#EAB308] disabled:cursor-not-allowed disabled:opacity-50">{action === "approve" ? "Approving…" : "Approve & publish property"}</button><button type="button" disabled={!!action || property.status !== "PENDING_APPROVAL" || !reason.trim()} onClick={() => void review("reject")} className="rounded-xl border border-red-300 px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">{action === "reject" ? "Rejecting…" : "Reject submission"}</button></div>
+            <div className="mt-4 grid gap-2"><button type="button" disabled={!!action || property.status !== "PENDING_APPROVAL" || !reviewConfirmed} onClick={() => void review("approve")} className="rounded-xl bg-[#FACC15] px-4 py-3 text-sm font-bold text-[#1A3C6E] shadow-sm transition hover:bg-[#EAB308] disabled:cursor-not-allowed disabled:opacity-50">{action === "approve" ? "Approving…" : "Approve & publish property"}</button><button type="button" disabled={!!action || property.status !== "PENDING_APPROVAL" || !reason.trim()} onClick={() => void review("reject")} className="rounded-xl border border-red-300 px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">{action === "reject" ? "Rejecting…" : "Reject submission"}</button></div>
             {property.status !== "PENDING_APPROVAL" && <p className="mt-3 text-xs text-slate-500">This property is no longer awaiting approval, so review actions are disabled.</p>}
           </Section>
         </aside>

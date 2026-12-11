@@ -235,7 +235,10 @@ export default function VendorDashboard() {
             <span className="rounded-xl bg-[#FACC15] p-2"><Building2 size={19} /></span>
             AVIRITECH <span className="font-medium text-slate-500">Merchant workspace</span>
           </Link>
-          <Link href="/dashboard" className="flex items-center gap-2 text-sm font-semibold text-slate-600"><ArrowLeft size={16} />Dashboard</Link>
+          <div className="flex items-center gap-3">
+            <Link href="/dashboard/vendor/verification" className="rounded-xl bg-[#FACC15] px-3 py-2 text-xs font-bold text-slate-950">Vendor verification</Link>
+            <Link href="/dashboard" className="flex items-center gap-2 text-sm font-semibold text-slate-600"><ArrowLeft size={16} />Dashboard</Link>
+          </div>
         </div>
       </header>
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
