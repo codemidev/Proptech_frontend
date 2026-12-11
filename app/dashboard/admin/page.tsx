@@ -329,6 +329,14 @@ export default function AdminDashboard() {
                   window.location.href = "/dashboard/admin/agents";
                 }}
               />
+
+              <SidebarItem
+                icon={<ShieldIcon />}
+                label="Vendor Verification"
+                onClick={() => {
+                  window.location.href = "/dashboard/admin/vendors/verification";
+                }}
+              />
               <SidebarItem
                 icon={<ShieldIcon />}
                 label="LandVaultX Review"
