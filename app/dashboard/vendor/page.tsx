@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, BadgeCheck, Building2, LoaderCircle, Plus, RefreshCw, Save } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BadgeCheck, Boxes, Building2, CheckCircle2, LoaderCircle, Package, Plus, RefreshCw, Save, ShoppingBag, Truck, Wallet } from "lucide-react";
 import { apiFetch, resolveMediaUrl } from "@/lib/api";
 
 type Api<T> = { success: boolean; data: T; message?: string };
@@ -228,27 +228,55 @@ export default function VendorDashboard() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F7F8FA] text-slate-950">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
-          <Link href="/marketplace" className="flex items-center gap-2 font-black text-[#1A3C6E]">
-            <span className="rounded-xl bg-[#FACC15] p-2"><Building2 size={19} /></span>
-            AVIRITECH <span className="font-medium text-slate-500">Merchant workspace</span>
+    <main className="min-h-screen bg-[#F2F3F0] text-slate-950">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#10110F]/95 text-white shadow-xl backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+          <Link href="/marketplace" className="flex items-center gap-3 font-black tracking-[.12em] text-white">
+            <span className="rounded-xl bg-[#FACC15] p-2.5 text-[#111111] shadow-[0_6px_22px_rgba(250,204,21,.18)]"><Building2 size={20} /></span>
+            <span>AVIRITECH <span className="ml-1 text-[10px] font-bold uppercase tracking-[.2em] text-white/45">Vendor studio</span></span>
           </Link>
-          <div className="flex items-center gap-3">
-            <Link href="/dashboard/vendor/verification" className="rounded-xl bg-[#FACC15] px-3 py-2 text-xs font-bold text-slate-950">Vendor verification</Link>
-            <Link href="/dashboard" className="flex items-center gap-2 text-sm font-semibold text-slate-600"><ArrowLeft size={16} />Dashboard</Link>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link href="/dashboard/vendor/verification" className="rounded-xl bg-[#FACC15] px-3 py-2.5 text-[11px] font-black text-slate-950 transition hover:bg-yellow-300 sm:px-4">Verification</Link>
+            <Link href="/dashboard" className="flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-2.5 text-xs font-semibold text-white/75 transition hover:bg-white/10"><ArrowLeft size={15} />Dashboard</Link>
           </div>
         </div>
       </header>
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-black uppercase tracking-[.2em] text-[#1A3C6E]">Marketplace payments</p>
-            <h1 className="mt-2 text-3xl font-black">Receiving account</h1>
-            <p className="mt-2 text-sm text-slate-600">Add the Kuun account customers should use when paying your business directly.</p>
+      <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
+        <section className="relative mb-6 overflow-hidden rounded-[28px] bg-[#10110F] p-5 text-white shadow-[0_20px_55px_rgba(16,17,15,.16)] sm:p-7 lg:p-9">
+          <div className="absolute inset-0 opacity-[.12]" style={{backgroundImage:"linear-gradient(rgba(255,255,255,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.2) 1px,transparent 1px)",backgroundSize:"32px 32px"}} />
+          <div className="absolute -right-20 -top-32 h-96 w-96 rounded-full border border-[#FACC15]/20" />
+          <div className="absolute right-8 top-4 h-64 w-64 rounded-full bg-[#FACC15]/10 blur-3xl" />
+          <div className="relative flex min-h-[170px] items-center justify-between gap-5">
+            <div className="max-w-2xl">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.07] px-3 py-1.5 text-[9px] font-black uppercase tracking-[.22em] text-[#FACC15]"><span className="h-1.5 w-1.5 rounded-full bg-[#FACC15] shadow-[0_0_10px_#FACC15]" /> Vendor command centre</div>
+              <h1 className="text-3xl font-black tracking-[-.045em] sm:text-4xl lg:text-5xl">{vendor?.businessName || "Your business"}</h1>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-bold text-white/80">{vendor?.status?.replaceAll("_"," ") || "Loading profile"}</span>
+                <span className="rounded-full bg-[#FACC15] px-3 py-1.5 text-[10px] font-black text-[#111111]">Aviritech PropTech</span>
+              </div>
+            </div>
+            <div className="relative hidden h-48 w-60 shrink-0 items-center justify-center sm:flex">
+              <div className="absolute h-44 w-44 rounded-full border border-dashed border-[#FACC15]/35 animate-[spin_28s_linear_infinite]" />
+              <div className="absolute h-32 w-32 rounded-full border border-white/10" />
+              <div className="absolute h-24 w-24 rotate-12 rounded-[28px] bg-gradient-to-br from-[#FACC15] to-[#D69E00] shadow-[0_18px_55px_rgba(250,204,21,.24)]" />
+              <div className="relative grid h-20 w-20 place-items-center rounded-[24px] bg-[#10110F] text-[#FACC15] shadow-2xl"><Boxes size={38} strokeWidth={1.5} /></div>
+              <span className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-2xl border border-white/15 bg-white/10 text-white backdrop-blur"><Truck size={20}/></span>
+              <span className="absolute bottom-3 left-3 grid h-10 w-10 place-items-center rounded-xl border border-white/15 bg-white/10 text-[#FACC15] backdrop-blur"><Wallet size={18}/></span>
+              <span className="absolute bottom-3 right-5 h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_14px_#34d399]" />
+            </div>
           </div>
-          <button onClick={() => void load()} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold"><RefreshCw size={16} className={loading ? "animate-spin" : ""} />Refresh</button>
+        </section>
+        <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {[
+            {label:"Products",value:products.length,icon:Package},
+            {label:"Customer orders",value:orders.length,icon:ShoppingBag},
+            {label:"Payment reviews",value:payments.filter(p=>p.status==="PROOF_SUBMITTED").length,icon:Wallet},
+            {label:"Active listings",value:products.filter(p=>p.status==="ACTIVE").length,icon:CheckCircle2},
+          ].map(({label,value,icon:Icon})=><div key={label} className="group relative overflow-hidden rounded-[20px] border border-slate-200/80 bg-white p-4 shadow-[0_8px_28px_rgba(15,23,42,.04)] transition hover:-translate-y-1 hover:shadow-xl sm:p-5"><div className="absolute -right-5 -top-7 h-24 w-24 rounded-full bg-[#FACC15]/15 blur-xl transition group-hover:scale-150"/><div className="relative flex items-start justify-between gap-2"><div><p className="text-[10px] font-black uppercase tracking-[.15em] text-slate-500">{label}</p><p className="mt-3 text-3xl font-black tracking-[-.05em]">{value}</p></div><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#FFF5CC] text-[#806000]"><Icon size={19}/></span></div><div className="absolute bottom-0 left-0 h-[3px] w-full bg-gradient-to-r from-[#FACC15] to-transparent"/></div>)}
+        </div>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#8B6A00]">Finance & payouts</p><h2 className="mt-1 text-2xl font-black tracking-tight">Receiving account</h2></div>
+          <button onClick={() => void load()} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold shadow-sm transition hover:border-[#FACC15]"><RefreshCw size={15} className={loading ? "animate-spin" : ""} />Refresh</button>
         </div>
 
         {error && <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
@@ -257,7 +285,7 @@ export default function VendorDashboard() {
         {loading ? (
           <div className="flex justify-center py-24 text-sm text-slate-500"><LoaderCircle className="mr-2 animate-spin" />Loading merchant profile…</div>
         ) : vendor ? (
-          <section className="mt-7 max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <section className="mt-5 max-w-4xl rounded-[24px] border border-slate-200/80 bg-white p-5 shadow-[0_12px_35px_rgba(15,23,42,.05)] sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-xl font-black">{vendor.businessName}</h2>
@@ -270,7 +298,7 @@ export default function VendorDashboard() {
               <p className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Kuun receiving-account setup is currently available for Marketplace merchant profiles.</p>
             ) : (
               <>
-                <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                <div className="mt-6 rounded-2xl border border-[#FACC15]/40 bg-gradient-to-r from-[#FFF8D8] to-white p-4">
                   <div className="flex items-center gap-2 font-bold text-amber-950"><BadgeCheck size={18} />Kuun account details</div>
                   <p className="mt-1 text-sm leading-6 text-amber-900">Enter the account name and account number registered with Kuun. These details belong to your merchant profile and are not displayed on public product listings.</p>
                 </div>
@@ -304,7 +332,7 @@ export default function VendorDashboard() {
 
 
         {vendor?.status === "VERIFIED" && (
-          <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <section className="mt-6 rounded-[24px] border border-slate-200/80 bg-white p-5 shadow-[0_12px_35px_rgba(15,23,42,.045)] sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[.18em] text-[#1A3C6E]">Order fulfilment</p><h2 className="mt-1 text-xl font-black">Customer orders</h2><p className="mt-1 text-sm text-slate-500">Only products belonging to your merchant profile are shown.</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">{orders.length} order(s)</span></div>
             {orders.length===0 ? <p className="mt-5 rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">No orders for your products yet.</p> : <div className="mt-5 space-y-3">{orders.map(order=><article key={order.id} className="rounded-xl border border-slate-200 p-4">
               <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-black">{order.orderNumber}</h3><p className="mt-1 text-xs text-slate-500">{new Date(order.createdAt).toLocaleString("en-NG")} · {order.buyer.firstName||""} {order.buyer.lastName||""} · {order.buyer.email || "Contact details after payment verification"}</p></div><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-[#1A3C6E]">{order.status.replaceAll("_"," ")}</span></div>
@@ -377,9 +405,9 @@ export default function VendorDashboard() {
           </section>
         )}
 
-        <section className="mt-6 max-w-3xl rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 className="font-black">Flutterwave remains active</h2>
-          <p className="mt-1 text-sm leading-6 text-slate-600">Adding a Kuun receiving account does not switch off or replace the existing Flutterwave checkout. Customers can continue using the current Flutterwave payment flow.</p>
+        <section className="mt-6 max-w-4xl rounded-[24px] border border-slate-200/80 bg-white p-5 shadow-[0_12px_35px_rgba(15,23,42,.045)]">
+          <h2 className="font-black">Payment channels</h2>
+          <p className="mt-1 text-xs leading-5 text-slate-500">Flutterwave checkout remains active alongside Kuun transfers.</p>
         </section>
       </div>
       {evidenceUrl && (
