@@ -166,33 +166,6 @@ export default function AdminDashboard() {
     loadDashboard();
   }, [loadDashboard]);
 
-  async function approveProperty(propertyId: string) {
-    setActionLoading(propertyId);
-    setError("");
-
-    try {
-      await apiFetch<ActionResponse>(
-        `/api/v1/admin/properties/${propertyId}/approve`,
-        getToken,
-        {
-          method: "POST",
-        },
-      );
-
-      await loadDashboard();
-    } catch (err) {
-      console.error(err);
-
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to approve property.",
-      );
-    } finally {
-      setActionLoading(null);
-    }
-  }
-
   async function rejectProperty() {
     if (!rejectingProperty || !rejectReason.trim()) {
       return;
@@ -555,7 +528,7 @@ export default function AdminDashboard() {
                       key={property.id}
                       property={property}
                       loading={actionLoading === property.id}
-                      onApprove={() => approveProperty(property.id)}
+                      onReview={() => { window.location.href = `/dashboard/admin/properties/verify/${encodeURIComponent(property.id)}`; }}
                       onReject={() => setRejectingProperty(property)}
                     />
                   ))}
@@ -823,12 +796,12 @@ function SidebarItem({
 function PropertyReviewRow({
   property,
   loading,
-  onApprove,
+  onReview,
   onReject,
 }: {
   property: Property;
   loading: boolean;
-  onApprove: () => void;
+  onReview: () => void;
   onReject: () => void;
 }) {
   const ownerName =
@@ -921,11 +894,10 @@ function PropertyReviewRow({
           </button>
 
           <button
-            disabled={loading}
-            onClick={onApprove}
-            className="rounded-xl bg-black px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-gray-800 disabled:opacity-50"
+            onClick={onReview}
+            className="rounded-xl bg-black px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-gray-800"
           >
-            {loading ? "Processing..." : "Approve"}
+            Review property
           </button>
         </div>
       </div>
