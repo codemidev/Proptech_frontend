@@ -4,7 +4,7 @@ import { AgentClearanceStatusCard } from "@/components/agent/AgentClearanceStatu
 import { AgentVerificationIdCard } from "@/components/agent/AgentVerificationIdCard";
 import { AgentNinKycPrompt } from "@/components/agent/AgentNinKycPrompt";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth, useUser, UserButton } from "@clerk/nextjs";
 import { apiFetch, resolveMediaUrl } from "@/lib/api";
 
@@ -436,6 +436,11 @@ export default function AgentDashboard() {
   const { user } = useUser();
 
   const [inspections, setInspections] = useState<Inspection[]>([]);
+  const [agentAlerts, setAgentAlerts] = useState<Array<{id:string;title:string;message:string;createdAt:number}>>([]);
+  const [soundAlertsEnabled, setSoundAlertsEnabled] = useState(false);
+  const [browserAlertsEnabled, setBrowserAlertsEnabled] = useState(false);
+  const alertBaselineReady = useRef(false);
+  const alertSnapshot = useRef({ inspections: new Map<string,string>(), landVaults: new Map<string,string>(), properties: new Set<string>(), moveIns: new Set<string>() });
   const [inspectionPage, setInspectionPage] = useState(1);
   const inspectionsPerPage = 10;
   const [landVaults, setLandVaults] = useState<LandVault[]>([]);
@@ -519,6 +524,36 @@ export default function AgentDashboard() {
     bathrooms: "",
   });
 
+
+  function pushAgentAlert(title:string,message:string) {
+    const alert={id:Date.now().toString()+"-"+Math.random().toString(36).slice(2,8),title,message,createdAt:Date.now()};
+    setAgentAlerts(current=>[alert,...current].slice(0,8));
+    if(soundAlertsEnabled && typeof window!=="undefined"){try{const audio=new window.AudioContext();const oscillator=audio.createOscillator();const gain=audio.createGain();oscillator.type="sine";oscillator.frequency.value=880;gain.gain.setValueAtTime(0.0001,audio.currentTime);gain.gain.exponentialRampToValueAtTime(0.12,audio.currentTime+0.02);gain.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+0.28);oscillator.connect(gain);gain.connect(audio.destination);oscillator.start();oscillator.stop(audio.currentTime+0.3);window.setTimeout(()=>void audio.close(),500);}catch{/* In-dashboard alert remains visible. */}}
+    if(browserAlertsEnabled && typeof window!=="undefined" && "Notification" in window && Notification.permission==="granted"){try{new Notification(title,{body:message,tag:alert.id});}catch{/* Keep the in-dashboard alert. */}}
+  }
+
+  async function enableAgentAlerts(){
+    setSoundAlertsEnabled(true);
+    if(typeof window!=="undefined" && "Notification" in window){try{const permission=await Notification.requestPermission();setBrowserAlertsEnabled(permission==="granted");}catch{setBrowserAlertsEnabled(false);}}
+    pushAgentAlert("Agent alerts enabled","Important updates will appear here. Sound and browser alerts are enabled where supported.");
+  }
+
+  useEffect(()=>{
+    if(!isLoaded || !isSignedIn)return;
+    let active=true;
+    const pollAgentEvents=async()=>{
+      const [ir,vr,pr,mr]=await Promise.allSettled([apiFetch<InspectionsResponse>("/api/v1/inspections/assigned",getToken),apiFetch<LandVaultResponse>("/api/v1/land-vaults/agent/assigned",getToken),apiFetch<AgentPropertiesResponse>("/api/v1/agents/me/properties",getToken),apiFetch<{success:boolean;data:Array<{id?:string;status?:string}>}>("/api/v1/move-in/agent/assigned",getToken)]);
+      if(!active)return;
+      const ins=ir.status==="fulfilled"?(ir.value.data??[]):null;const vaults=vr.status==="fulfilled"?(vr.value.data??[]):null;const props=pr.status==="fulfilled"?(pr.value.data??[]):null;const moves=mr.status==="fulfilled"?(mr.value.data??[]):null;
+      if(!alertBaselineReady.current){if(ins)alertSnapshot.current.inspections=new Map(ins.map(x=>[x.id,x.status+"|"+x.scheduledAt]));if(vaults)alertSnapshot.current.landVaults=new Map(vaults.map(x=>[x.id,x.status]));if(props)alertSnapshot.current.properties=new Set(props.map(x=>x.id));if(moves)alertSnapshot.current.moveIns=new Set(moves.map((x,i)=>x.id||"move-"+i));alertBaselineReady.current=true;return;}
+      if(ins){for(const x of ins){const prev=alertSnapshot.current.inspections.get(x.id);const now=x.status+"|"+x.scheduledAt;if(!prev)pushAgentAlert("New inspection assigned",(x.property?.title||"A property")+" · "+formatDateTime(x.scheduledAt));else if(prev!==now){const parts=prev.split("|");if(parts[0]!==x.status)pushAgentAlert("Inspection updated",(x.property?.title||"Property")+": "+formatStatus(parts[0])+" → "+formatStatus(x.status));else pushAgentAlert("Inspection rescheduled",(x.property?.title||"Property")+" · "+formatDateTime(x.scheduledAt));}}alertSnapshot.current.inspections=new Map(ins.map(x=>[x.id,x.status+"|"+x.scheduledAt]));}
+      if(vaults){for(const x of vaults){const prev=alertSnapshot.current.landVaults.get(x.id);if(!prev)pushAgentAlert("LandVault assigned",(x.property?.title||x.vaultCode||"A land asset")+" needs your attention.");else if(prev!==x.status)pushAgentAlert("LandVault status changed",x.vaultCode+": "+formatStatus(prev)+" → "+formatStatus(x.status));}alertSnapshot.current.landVaults=new Map(vaults.map(x=>[x.id,x.status]));}
+      if(props){for(const x of props)if(!alertSnapshot.current.properties.has(x.id))pushAgentAlert("Property assigned",(x.title||"A property")+" is now in your property network.");alertSnapshot.current.properties=new Set(props.map(x=>x.id));}
+      if(moves){for(const [i,x] of moves.entries()){const id=x.id||"move-"+i;if(!alertSnapshot.current.moveIns.has(id))pushAgentAlert("Move-in / handover task","A new handover task has been assigned.");}alertSnapshot.current.moveIns=new Set(moves.map((x,i)=>x.id||"move-"+i));}
+    };
+    void pollAgentEvents();const interval=window.setInterval(()=>void pollAgentEvents(),45000);
+    return()=>{active=false;window.clearInterval(interval);};
+  },[isLoaded,isSignedIn,getToken,soundAlertsEnabled,browserAlertsEnabled]);
 
   async function loadPropertyDetails(propertyId: string) {
     setPropertyDetailId(propertyId);
@@ -1242,6 +1277,8 @@ export default function AgentDashboard() {
             : inspection,
         ),
       );
+      const changedInspection=inspections.find(item=>item.id===id);
+      pushAgentAlert("Inspection action saved",(changedInspection?.property?.title||"Inspection")+" marked "+formatStatus(status)+".");
     } catch (err) {
       setError(
         err instanceof Error
@@ -1320,6 +1357,8 @@ export default function AgentDashboard() {
             : vault,
         ),
       );
+      const changedVault=landVaults.find(item=>item.id===id);
+      pushAgentAlert("LandVault action saved",(changedVault?.vaultCode||"LandVault")+": "+formatStatus(toStatus)+".");
     } catch (err) {
       setError(
         err instanceof Error
@@ -2217,6 +2256,16 @@ if (!isSignedIn) {
         </div>
       )}
 
+      {agentAlerts.length>0 && (
+        <aside aria-live="assertive" aria-label="Agent notifications" className="fixed right-3 top-20 z-[120] flex w-[min(92vw,380px)] flex-col gap-2">
+          {agentAlerts.slice(0,4).map(alert=>(<div key={alert.id} role="alert" className="flex items-start gap-3 rounded-2xl border border-[#FACC15]/50 bg-[#111111] p-4 text-white shadow-2xl">
+            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FACC15] text-sm font-black text-black">!</span>
+            <div className="min-w-0 flex-1"><p className="text-sm font-bold">{alert.title}</p><p className="mt-1 text-xs leading-5 text-white/75">{alert.message}</p><p className="mt-1 text-[10px] text-white/45">{new Intl.DateTimeFormat("en-NG",{hour:"2-digit",minute:"2-digit"}).format(alert.createdAt)}</p></div>
+            <button type="button" aria-label="Dismiss notification" onClick={()=>setAgentAlerts(current=>current.filter(item=>item.id!==alert.id))} className="rounded-lg px-2 py-1 text-lg leading-none text-white/60 hover:bg-white/10 hover:text-white">×</button>
+          </div>))}
+          <button type="button" onClick={()=>setAgentAlerts([])} className="self-end rounded-lg bg-white px-3 py-1.5 text-[11px] font-bold text-slate-700 shadow">Clear alerts</button>
+        </aside>
+      )}
       <div className="mx-auto max-w-7xl px-4 pb-8 pt-5 sm:px-6 lg:px-8">
 
         {/* Agent Network header */}
@@ -2243,7 +2292,10 @@ if (!isSignedIn) {
               </p>
             </div>
 
-            <div className="flex shrink-0 items-center gap-3">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <button type="button" onClick={() => void enableAgentAlerts()} className="rounded-xl border border-[#FACC15]/60 bg-[#FACC15] px-3 py-2.5 text-xs font-bold text-[#111111] transition hover:bg-[#eabf0b]">
+                {soundAlertsEnabled ? "Alerts enabled" : "Enable alerts"}
+              </button>
               <button
                 type="button"
                 onClick={loadDashboard}
