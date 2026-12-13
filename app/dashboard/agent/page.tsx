@@ -2504,14 +2504,22 @@ if (!isSignedIn) {
                   workspace.
                 </p>
               </div>
-              <button
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href="/dashboard/agent/leads"
+                  className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:border-[#facc15] hover:bg-amber-50"
+                >
+                  Lead pipeline
+                </Link>
+                <button
                 type="button"
                 onClick={openAddProperty}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#facc15] px-4 py-2.5 text-xs font-bold text-slate-950 shadow-sm transition hover:bg-[#f5c518] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <span className="text-base leading-none">+</span>
                 Add Property
-              </button>
+                </button>
+              </div>
             </div>
 
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
