@@ -859,6 +859,7 @@ export default function AgentDashboard() {
       window.setTimeout(() => {
         setShowAddProperty(false);
         setCreatePropertySuccess("");
+        if (response.data?.id) void loadPropertyDetails(response.data.id);
       }, 900);
     } catch (err) {
       setCreatePropertyError(
