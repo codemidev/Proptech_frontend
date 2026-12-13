@@ -212,6 +212,55 @@ export function AgentDetailsDrawer({
     }
   }
 
+  async function verifyAndApproveKyc(submissionId: string) {
+    const draft = verificationDrafts[submissionId] ?? {
+      method: "OFFICIAL_PORTAL",
+      outcome: "VERIFIED",
+      reference: "",
+      notes: "",
+    };
+    if (draft.outcome !== "VERIFIED") {
+      setKycError("Select a successful identity match before approving KYC.");
+      return;
+    }
+    if (!draft.notes.trim()) {
+      setKycError("Add a note describing the identity match before approving KYC.");
+      return;
+    }
+    const confirmed = window.confirm(
+      "Confirm that you checked this NIN using the selected authorized channel and matched the identity details. This will record the verification and approve the KYC submission."
+    );
+    if (!confirmed) return;
+
+    setKycBusy(`nin-approval-${submissionId}`);
+    setKycError("");
+    setNinNotice("");
+    try {
+      await recordAgentNinVerification(submissionId, {
+        method: draft.method as "OFFICIAL_PORTAL" | "AUTHORIZED_APP" | "PHYSICAL_VERIFICATION" | "OTHER",
+        outcome: "VERIFIED",
+        reference: draft.reference.trim(),
+        notes: draft.notes.trim(),
+      }, getToken);
+
+      setVerificationDrafts((current) => {
+        const next = { ...current };
+        delete next[submissionId];
+        return next;
+      });
+
+      setNinNotice("NIN verification recorded. Approving the KYC submission…");
+      await reviewAgentKyc(submissionId, "VERIFIED", "", getToken);
+      setNinNotice("NIN verified and KYC approved. Agent approval is now available.");
+      await loadKyc();
+    } catch (error) {
+      setKycError(error instanceof Error ? error.message : "KYC verification could not be completed. Refresh and check the submission status.");
+      await loadKyc();
+    } finally {
+      setKycBusy("");
+    }
+  }
+
   async function saveManualNin() {
     const value = manualNin.trim();
     if (!/^\d{11}$/.test(value)) {
@@ -399,6 +448,15 @@ export function AgentDetailsDrawer({
                       <textarea value={verificationDrafts[s.id]?.notes ?? s.ninVerificationNotes ?? ""} onChange={(event) => updateNinVerificationDraft(s.id, "notes", event.target.value)} maxLength={1000} rows={2} placeholder="Record which identity details matched, or explain why verification was unsuccessful. Do not enter the full NIN here." className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal text-slate-900" />
                     </label>
                     <button type="button" onClick={() => void recordNinCheck(s.id)} disabled={Boolean(kycBusy)} className="mt-3 w-full rounded-lg bg-[#FACC15] px-4 py-2.5 text-sm font-bold text-[#1A3C6E] disabled:cursor-not-allowed disabled:opacity-50">{kycBusy === `nin-verification-${s.id}` ? "Recording verification…" : "Record NIN verification result"}</button>
+                    <button
+                      type="button"
+                      onClick={() => void verifyAndApproveKyc(s.id)}
+                      disabled={Boolean(kycBusy) || (verificationDrafts[s.id]?.outcome ?? s.ninVerificationOutcome ?? "VERIFIED") !== "VERIFIED" || !(verificationDrafts[s.id]?.notes ?? s.ninVerificationNotes ?? "").trim()}
+                      title="Records the successful NIN check and approves this KYC submission in one action."
+                      className="mt-2 w-full rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      {kycBusy === `nin-approval-${s.id}` ? "Verifying and approving…" : "Verify & approve KYC"}
+                    </button>
                   </div>
                 )}
                 <div className="mt-4 flex flex-wrap gap-2">
