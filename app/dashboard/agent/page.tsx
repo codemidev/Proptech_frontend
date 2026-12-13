@@ -6,7 +6,7 @@ import { AgentNinKycPrompt } from "@/components/agent/AgentNinKycPrompt";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth, useUser, UserButton } from "@clerk/nextjs";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, resolveMediaUrl } from "@/lib/api";
 
 type InspectionStatus =
   | "PENDING"
@@ -2072,7 +2072,7 @@ if (!isSignedIn) {
                     <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-bold text-slate-900">Property photos</h3><label className="cursor-pointer rounded-lg bg-[#FACC15] px-3 py-2 text-xs font-bold text-slate-950">{mediaUploading?"Uploading...":"Upload photos"}<input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={mediaUploading} className="hidden" onChange={async e=>{const files=Array.from(e.target.files||[]);for(const file of files)await uploadPropertyMedia(file);e.target.value="";}}/></label></div>
                     <p className="mt-1 text-xs text-slate-500">JPEG, PNG or WebP images.</p>
                     {mediaError&&<p role="alert" className="mt-2 text-xs text-red-700">{mediaError}</p>}
-                    {mediaLoading?<p className="mt-3 text-xs text-slate-500">Loading photos...</p>:propertyMedia.length?<div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">{propertyMedia.map(media=><div key={media.id} className="overflow-hidden rounded-lg border"><img src={media.url} alt={media.caption||"Property photo"} className="h-28 w-full object-cover"/><div className="flex items-center justify-between p-2"><span className="truncate text-[10px] text-slate-500">{media.type||"IMAGE"}</span><button type="button" onClick={()=>void removePropertyMedia(media.id)} className="text-[10px] font-bold text-red-600">Remove</button></div></div>)}</div>:<p className="mt-3 text-xs text-slate-500">No photos uploaded.</p>}
+                    {mediaLoading?<p className="mt-3 text-xs text-slate-500">Loading photos...</p>:propertyMedia.length?<div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">{propertyMedia.map(media=><div key={media.id} className="overflow-hidden rounded-lg border"><img src={resolveMediaUrl(media.url)} alt={media.caption||"Property photo"} className="h-28 w-full object-cover"/><div className="flex items-center justify-between p-2"><span className="truncate text-[10px] text-slate-500">{media.type||"IMAGE"}</span><button type="button" onClick={()=>void removePropertyMedia(media.id)} className="text-[10px] font-bold text-red-600">Remove</button></div></div>)}</div>:<p className="mt-3 text-xs text-slate-500">No photos uploaded.</p>}
                   </section>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
