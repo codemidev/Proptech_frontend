@@ -1900,15 +1900,7 @@ if (!isSignedIn) {
 
                   <button
                     type="button"
-                    onClick={() => {
-  if (!newProperty.ownerId) {
-    alert("Select an owner first.");
-    return;
-  }
-
-  window.location.href =
-    `/dashboard/owner/properties/new?workflow=normal&ownerId=${encodeURIComponent(newProperty.ownerId)}`;
-}}
+                    onClick={() => void createAgentProperty()}
                     disabled={
                       creatingProperty ||
                       propertyTypesLoading ||
@@ -2146,29 +2138,29 @@ if (!isSignedIn) {
         </div>
       )}
 
-      <div className="mx-auto max-w-6xl px-5 pb-8 pt-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pb-8 pt-5 sm:px-6 lg:px-8">
 
         {/* Agent Network header */}
-        <header className="mb-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <header className="mb-4 overflow-hidden rounded-3xl border border-slate-800 bg-[#111111] shadow-xl">
+          <div className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-[#FACC15] px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-[#111827]">
                   Agent Network
                 </span>
                 {agentProfile?.organization?.name && (
-                  <span className="truncate rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[10px] font-semibold text-slate-600">
+                  <span className="truncate rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold text-white/75">
                     {agentProfile.organization.name}
                   </span>
                 )}
               </div>
 
-              <h1 className="mt-3 truncate text-2xl font-normal tracking-tight text-slate-900">
+              <h1 className="mt-3 truncate text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                 Welcome, {firstName}
               </h1>
 
-              <p className="mt-1 text-sm text-slate-500">
-                Your workspace for properties, inspections and LandVaultX.
+              <p className="mt-1 text-sm text-white/65">
+                Properties · Leads · Inspections · Earnings
               </p>
             </div>
 
@@ -2176,7 +2168,7 @@ if (!isSignedIn) {
               <button
                 type="button"
                 onClick={loadDashboard}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-gray-50"
+                className="rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/15"
               >
                 Refresh
               </button>
@@ -2184,9 +2176,10 @@ if (!isSignedIn) {
             </div>
           </div>
 
-          <nav className="dashboard-section-navigation flex gap-1 overflow-x-auto border-t border-slate-200 bg-white px-3 py-2">
+          <nav className="dashboard-section-navigation flex gap-1 overflow-x-auto border-t border-white/10 bg-[#191919] px-3 py-2">
             {[
               ["Overview", "#overview"],
+              ["Leads", "/dashboard/agent/leads"],
               ["Property Network", "#property-network"],
               ["Invite Agents", "#referrals"],
               ["Payouts", "#payouts"],
@@ -2199,7 +2192,7 @@ if (!isSignedIn) {
               <a
                 key={href}
                 href={href}
-                className="whitespace-nowrap rounded-xl px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                className="whitespace-nowrap rounded-xl px-3 py-2 text-xs font-semibold text-white/70 transition hover:bg-white/10 hover:text-white"
               >
                 {label}
               </a>
@@ -2244,6 +2237,15 @@ if (!isSignedIn) {
             value={upcomingInspections.length}
             detail={`${stats.completedInspections} completed`}
           />
+        </section>
+
+        <section aria-label="Agent quick actions" className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          <button type="button" onClick={openAddProperty} className="rounded-xl bg-[#facc15] px-3 py-3 text-left text-xs font-bold text-slate-950 transition hover:bg-[#eab308]">+ Add property</button>
+          <Link href="/dashboard/agent/leads" className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs font-bold text-slate-800 transition hover:border-[#facc15] hover:shadow-sm">Lead pipeline →</Link>
+          <Link href="/dashboard/agent/move-in" className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs font-bold text-slate-800 transition hover:border-[#facc15] hover:shadow-sm">Move-in →</Link>
+          <Link href="/dashboard/agent/land-vaults" className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs font-bold text-slate-800 transition hover:border-[#facc15] hover:shadow-sm">LandVault →</Link>
+          <Link href="/agent/passport" className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs font-bold text-slate-800 transition hover:border-[#facc15] hover:shadow-sm">Agent ID →</Link>
+          <a href="#payouts" className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs font-bold text-slate-800 transition hover:border-[#facc15] hover:shadow-sm">Earnings →</a>
         </section>
 
         <section
@@ -2780,30 +2782,20 @@ if (!isSignedIn) {
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-5">
-                <p className="text-xs font-semibold text-slate-400">
-                  Opportunities
-                </p>
-                <p className="mt-2 text-sm font-semibold text-slate-600">
-                  Coming soon
-                </p>
-                <p className="mt-1 text-xs text-slate-400">
-                  Opportunity management will appear here when its API is
-                  connected.
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-5">
-                <p className="text-xs font-semibold text-slate-400">
-                  Leads
-                </p>
-                <p className="mt-2 text-sm font-semibold text-slate-600">
-                  Coming soon
-                </p>
-                <p className="mt-1 text-xs text-slate-400">
-                  Lead management will appear here when its API is connected.
-                </p>
-              </div>
+              <Link href="/dashboard/agent/move-in" className="group flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-[#facc15] hover:shadow-md">
+                <div>
+                  <p className="text-sm font-bold text-slate-900">Move-in & handover</p>
+                  <p className="mt-1 text-xs text-slate-500">Manage tenant handovers</p>
+                </div>
+                <span className="text-lg text-slate-400 transition group-hover:translate-x-1 group-hover:text-slate-900">→</span>
+              </Link>
+              <Link href="/dashboard/agent/leads" className="group flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-[#facc15] hover:shadow-md">
+                <div>
+                  <p className="text-sm font-bold text-slate-900">Lead pipeline</p>
+                  <p className="mt-1 text-xs text-slate-500">Discover, save and follow up</p>
+                </div>
+                <span className="text-lg text-slate-400 transition group-hover:translate-x-1 group-hover:text-slate-900">→</span>
+              </Link>
             </div>
           </div>
 
