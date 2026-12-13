@@ -236,6 +236,7 @@ export default function VendorDashboard() {
             <span>AVIRITECH <span className="ml-1 text-[10px] font-bold uppercase tracking-[.2em] text-white/45">Vendor studio</span></span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-3">
+            <Link href="/dashboard/vendor/operations" className="inline-flex items-center gap-2 rounded-xl border border-[#FACC15]/50 bg-white/10 px-3 py-2.5 text-[11px] font-black text-white transition hover:bg-[#FACC15] hover:text-slate-950 sm:px-4"><Truck size={14}/> Warehouse & Dispatch</Link>
             <Link href="/dashboard/vendor/verification" className="rounded-xl bg-[#FACC15] px-3 py-2.5 text-[11px] font-black text-slate-950 transition hover:bg-yellow-300 sm:px-4">Verification</Link>
             <Link href="/dashboard" className="flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-2.5 text-xs font-semibold text-white/75 transition hover:bg-white/10"><ArrowLeft size={15} />Dashboard</Link>
           </div>
