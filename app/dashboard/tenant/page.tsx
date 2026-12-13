@@ -87,6 +87,7 @@ const quickActions = [
   { href: "/dashboard/tenant/inspections", label: "Inspections", icon: ClipboardCheck, tint: "bg-[#EDE7FB]" },
   { href: "/marketplace", label: "Marketplace", icon: Store, tint: "bg-[#FFF5CC]" },
   { href: "/dashboard/tenant/move-in", label: "Move-in", icon: ClipboardCheck, tint: "bg-[#FFF5CC]" },
+  { href: "/dashboard/tenant/property-management", label: "Property Management", icon: ShieldCheck, tint: "bg-[#DCEAFB]" },
 ];
 
 function formatCurrency(amount: string, currency: string) {
