@@ -733,8 +733,8 @@ export default function AgentDashboard() {
       return;
     }
 
-    if (!Number.isFinite(price) || price < 0) {
-      setCreatePropertyError("Enter a valid property price.");
+    if (!Number.isFinite(price) || price <= 0) {
+      setCreatePropertyError("Enter a property price greater than zero.");
       return;
     }
 
