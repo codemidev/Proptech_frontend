@@ -2585,9 +2585,18 @@ if (!isSignedIn) {
                   </p>
                 </div>
 
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
-                  {landlords.length}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+                    {landlords.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={openCreateOwner}
+                    className="rounded-lg bg-[#facc15] px-3 py-2 text-xs font-bold text-slate-950 transition hover:bg-[#eab308]"
+                  >
+                    + Add owner
+                  </button>
+                </div>
               </div>
 
               {landlords.length === 0 ? (
@@ -2658,10 +2667,35 @@ if (!isSignedIn) {
                   </p>
                 </div>
 
-                <span className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-slate-600">
-                  {agentProperties.length}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-slate-600">
+                    {agentProperties.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={openAddProperty}
+                    className="rounded-lg bg-[#facc15] px-3 py-2 text-xs font-bold text-slate-950 transition hover:bg-[#eab308]"
+                  >
+                    + Add property
+                  </button>
+                </div>
               </div>
+
+              {agentProperties.length > 0 && (
+                <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {[
+                    { label: "Draft", value: agentProperties.filter((item) => item.status === "DRAFT").length },
+                    { label: "Under review", value: agentProperties.filter((item) => ["PENDING_APPROVAL", "UNDER_REVIEW"].includes(item.status)).length },
+                    { label: "Available", value: agentProperties.filter((item) => ["AVAILABLE", "ACTIVE"].includes(item.status)).length },
+                    { label: "Occupied / closed", value: agentProperties.filter((item) => ["RENTED", "LEASED", "SOLD"].includes(item.status)).length },
+                  ].map((item) => (
+                    <div key={item.label} className="rounded-xl border border-slate-200 bg-white px-3 py-3">
+                      <p className="text-xl font-bold text-slate-900">{item.value}</p>
+                      <p className="mt-1 text-[11px] font-medium text-slate-500">{item.label}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {agentProperties.length === 0 ? (
                 <div className="mt-4 rounded-lg border border-dashed border-slate-200 bg-white px-4 py-6 text-center">
