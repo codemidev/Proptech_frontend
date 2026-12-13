@@ -467,6 +467,14 @@ export default function AgentDashboard() {
   const [propertyDetailLoading, setPropertyDetailLoading] = useState(false);
   const [propertyDetailError, setPropertyDetailError] = useState("");
   const [propertyDetailId, setPropertyDetailId] = useState<string | null>(null);
+  const [propertyEditMode, setPropertyEditMode] = useState(false);
+  const [propertySaving, setPropertySaving] = useState(false);
+  const [propertyEditError, setPropertyEditError] = useState("");
+  const [propertyEdit, setPropertyEdit] = useState({title:"",description:"",listingType:"RENT",price:"",bedrooms:"",bathrooms:""});
+  const [propertyMedia, setPropertyMedia] = useState<Array<{id:string;url:string;type?:string;caption?:string|null}>>([]);
+  const [mediaLoading, setMediaLoading] = useState(false);
+  const [mediaError, setMediaError] = useState("");
+  const [mediaUploading, setMediaUploading] = useState(false);
   const [landlords, setLandlords] = useState<AgentClient[]>([]);
   const [tenants, setTenants] = useState<AgentClient[]>([]);
   const [activeTenancies, setActiveTenancies] = useState(0);
@@ -531,6 +539,9 @@ export default function AgentDashboard() {
       }
 
       setSelectedProperty(response.data);
+      setPropertyEdit({title:response.data.title||"",description:response.data.description||"",listingType:response.data.listingType||"RENT",price:String(response.data.price??""),bedrooms:response.data.bedrooms==null?"":String(response.data.bedrooms),bathrooms:response.data.bathrooms==null?"":String(response.data.bathrooms)});
+      setPropertyEditMode(false); setPropertyEditError("");
+      void loadPropertyMedia(propertyId);
     } catch (err) {
       setPropertyDetailError(
         err instanceof Error
@@ -542,7 +553,56 @@ export default function AgentDashboard() {
     }
   }
 
+  async function loadPropertyMedia(propertyId:string) {
+    setMediaLoading(true); setMediaError("");
+    try {
+      const response=await apiFetch<{success:boolean;data:Array<{id:string;url:string;type?:string;caption?:string|null}>}>(`/api/v1/agents/me/properties/${encodeURIComponent(propertyId)}/media`,getToken);
+      setPropertyMedia(Array.isArray(response.data)?response.data:[]);
+    } catch(err) { setMediaError(err instanceof Error?err.message:"Unable to load photos."); }
+    finally { setMediaLoading(false); }
+  }
+
+  async function savePropertyChanges() {
+    if(!selectedProperty||propertySaving)return;
+    setPropertyEditError("");
+    const title=propertyEdit.title.trim(), price=Number(propertyEdit.price);
+    if(title.length<3){setPropertyEditError("Title must be at least 3 characters.");return;}
+    if(!Number.isFinite(price)||price<=0){setPropertyEditError("Enter a valid price.");return;}
+    const parseCount=(v:string,label:string)=>{if(!v.trim())return undefined;const n=Number(v);if(!Number.isInteger(n)||n<0)throw new Error(label+" must be a non-negative whole number.");return n;};
+    let bedrooms:number|undefined,bathrooms:number|undefined;
+    try{bedrooms=parseCount(propertyEdit.bedrooms,"Bedrooms");bathrooms=parseCount(propertyEdit.bathrooms,"Bathrooms");}
+    catch(err){setPropertyEditError(err instanceof Error?err.message:"Invalid room count.");return;}
+    setPropertySaving(true);
+    try{
+      const response=await apiFetch<AgentPropertyDetailResponse>(`/api/v1/agents/me/properties/${encodeURIComponent(selectedProperty.id)}`,getToken,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,description:propertyEdit.description.trim(),listingType:propertyEdit.listingType,price,...(bedrooms!==undefined?{bedrooms}:{}),...(bathrooms!==undefined?{bathrooms}:{})})});
+      if(!response.success)throw new Error(response.message||"Unable to update property.");
+      setPropertyEditMode(false); await loadPropertyDetails(selectedProperty.id); await loadDashboard();
+    }catch(err){setPropertyEditError(err instanceof Error?err.message:"Unable to save changes.");}
+    finally{setPropertySaving(false);}
+  }
+
+  async function uploadPropertyMedia(file:File) {
+    if(!selectedProperty||mediaUploading)return;
+    setMediaUploading(true);setMediaError("");
+    try{
+      const body=new FormData();body.append("file",file);body.append("type","IMAGE");
+      const response=await apiFetch<{success:boolean;message?:string}>(`/api/v1/agents/me/properties/${encodeURIComponent(selectedProperty.id)}/media`,getToken,{method:"POST",body});
+      if(!response.success)throw new Error(response.message||"Upload failed.");
+      await loadPropertyMedia(selectedProperty.id);
+    }catch(err){setMediaError(err instanceof Error?err.message:"Unable to upload photo.");}
+    finally{setMediaUploading(false);}
+  }
+
+  async function removePropertyMedia(mediaId:string) {
+    if(!selectedProperty)return;
+    try{
+      await apiFetch(`/api/v1/agents/me/properties/${encodeURIComponent(selectedProperty.id)}/media/${encodeURIComponent(mediaId)}`,getToken,{method:"DELETE"});
+      setPropertyMedia(items=>items.filter(item=>item.id!==mediaId));
+    }catch(err){setMediaError(err instanceof Error?err.message:"Unable to remove photo.");}
+  }
+
   function closePropertyDetails() {
+    setPropertyEditMode(false);setPropertyMedia([]);setMediaError("");
     setSelectedProperty(null);
     setPropertyDetailError("");
     setPropertyDetailLoading(false);
@@ -1936,9 +1996,8 @@ if (!isSignedIn) {
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
                   Agent Property Network
                 </p>
-                <h2 className="truncate text-lg font-bold text-slate-900">
-                  {selectedProperty?.title || "Property Details"}
-                </h2>
+                <h2 className="truncate text-lg font-bold text-slate-900">{selectedProperty?.title || "Property Details"}</h2>
+                {selectedProperty && <button type="button" onClick={()=>{setPropertyEditError("");setPropertyEditMode(v=>!v);}} className="mt-1 text-xs font-bold text-amber-700">{propertyEditMode?"Cancel editing":"Edit property"}</button>}
               </div>
 
               <button
@@ -1996,6 +2055,25 @@ if (!isSignedIn) {
                     )}
                   </div>
 
+                  {propertyEditMode && <section className="rounded-xl border border-amber-200 bg-amber-50/50 p-4">
+                    <h3 className="text-sm font-bold text-slate-900">Edit property details</h3>
+                    {propertyEditError && <p role="alert" className="mt-2 rounded-lg bg-red-50 p-2 text-xs text-red-700">{propertyEditError}</p>}
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                      <label className="sm:col-span-2 text-xs font-semibold">Title<input value={propertyEdit.title} onChange={e=>setPropertyEdit(v=>({...v,title:e.target.value}))} maxLength={200} className="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm font-normal"/></label>
+                      <label className="text-xs font-semibold">Listing type<select value={propertyEdit.listingType} onChange={e=>setPropertyEdit(v=>({...v,listingType:e.target.value}))} className="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm font-normal"><option value="SALE">Sale</option><option value="RENT">Rent</option><option value="SHORTLET">Shortlet</option><option value="LEASE">Lease</option></select></label>
+                      <label className="text-xs font-semibold">Price<input type="number" min="0" step="any" value={propertyEdit.price} onChange={e=>setPropertyEdit(v=>({...v,price:e.target.value}))} className="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm font-normal"/></label>
+                      <label className="text-xs font-semibold">Bedrooms<input type="number" min="0" step="1" value={propertyEdit.bedrooms} onChange={e=>setPropertyEdit(v=>({...v,bedrooms:e.target.value}))} className="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm font-normal"/></label>
+                      <label className="text-xs font-semibold">Bathrooms<input type="number" min="0" step="1" value={propertyEdit.bathrooms} onChange={e=>setPropertyEdit(v=>({...v,bathrooms:e.target.value}))} className="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm font-normal"/></label>
+                      <label className="sm:col-span-2 text-xs font-semibold">Description<textarea rows={3} maxLength={5000} value={propertyEdit.description} onChange={e=>setPropertyEdit(v=>({...v,description:e.target.value}))} className="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm font-normal"/></label>
+                    </div>
+                    <div className="mt-3 flex justify-end"><button type="button" onClick={()=>void savePropertyChanges()} disabled={propertySaving} className="rounded-lg bg-[#FACC15] px-4 py-2 text-xs font-bold text-slate-950 disabled:opacity-50">{propertySaving?"Saving...":"Save changes"}</button></div>
+                  </section>}
+                  <section className="rounded-xl border border-slate-200 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-bold text-slate-900">Property photos</h3><label className="cursor-pointer rounded-lg bg-[#FACC15] px-3 py-2 text-xs font-bold text-slate-950">{mediaUploading?"Uploading...":"Upload photos"}<input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={mediaUploading} className="hidden" onChange={async e=>{const files=Array.from(e.target.files||[]);for(const file of files)await uploadPropertyMedia(file);e.target.value="";}}/></label></div>
+                    <p className="mt-1 text-xs text-slate-500">JPEG, PNG or WebP images.</p>
+                    {mediaError&&<p role="alert" className="mt-2 text-xs text-red-700">{mediaError}</p>}
+                    {mediaLoading?<p className="mt-3 text-xs text-slate-500">Loading photos...</p>:propertyMedia.length?<div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">{propertyMedia.map(media=><div key={media.id} className="overflow-hidden rounded-lg border"><img src={media.url} alt={media.caption||"Property photo"} className="h-28 w-full object-cover"/><div className="flex items-center justify-between p-2"><span className="truncate text-[10px] text-slate-500">{media.type||"IMAGE"}</span><button type="button" onClick={()=>void removePropertyMedia(media.id)} className="text-[10px] font-bold text-red-600">Remove</button></div></div>)}</div>:<p className="mt-3 text-xs text-slate-500">No photos uploaded.</p>}
+                  </section>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
                       <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
