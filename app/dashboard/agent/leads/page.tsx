@@ -37,8 +37,8 @@ export default function AgentLeadsPage() {
   const [discovering, setDiscovering] = useState(false);
   const [discoveryError, setDiscoveryError] = useState("");
   const [prospects, setProspects] = useState<Prospect[]>([]);
-  const [city, setCity] = useState("Port Harcourt");
-  const [state, setState] = useState("Rivers State");
+  const [city, setCity] = useState("Lagos");
+  const [state, setState] = useState("Lagos State");
   const [type, setType] = useState<LeadType>("WAREHOUSE");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("ALL");
@@ -145,7 +145,8 @@ export default function AgentLeadsPage() {
             </div>
             <button onClick={discover} disabled={discovering || city.trim().length < 2} className="mt-4 rounded-lg bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-50">{discovering ? "Searching prospects…" : "Find businesses"}</button>
             {discoveryError && <p role="alert" className="mt-3 text-sm text-amber-800">{discoveryError}</p>}
-            {prospects.length > 0 && <div className="mt-4 space-y-3">{prospects.map((prospect) => <div key={prospect.placeId ?? prospect.businessName} className="rounded-xl border border-slate-200 p-3"><div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-bold">{prospect.businessName}</p><p className="mt-1 text-xs text-slate-500">{prospect.address ?? "Address not provided"}</p>{prospect.phone && <p className="mt-1 text-xs text-slate-600">{prospect.phone}</p>}{prospect.website && <a className="mt-1 inline-block text-xs font-semibold text-blue-700 underline" href={prospect.website} target="_blank" rel="noreferrer">Website</a>}</div><button disabled={prospect.alreadySaved || saving} onClick={() => void createLead({ businessName: prospect.businessName, type, contactName: "", email: "", phone: prospect.phone ?? "", website: prospect.website ?? "", address: prospect.address ?? "", city, state, notes: prospect.mapsUrl ? `Google Maps: ${prospect.mapsUrl}` : "", source: "AI_DISCOVERY" })} className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900 disabled:opacity-50">{prospect.alreadySaved ? "Already in your list" : "Save business"}</button></div></div>)}</div>}
+            <p className="mt-2 text-xs text-slate-500">Powered by OpenStreetMap and public community mapping data. Results depend on what has been mapped; some businesses may not have phone numbers or websites listed.</p>
+            {prospects.length > 0 && <div className="mt-4 space-y-3">{prospects.map((prospect) => <div key={prospect.placeId ?? prospect.businessName} className="rounded-xl border border-slate-200 p-3"><div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-bold">{prospect.businessName}</p><p className="mt-1 text-xs text-slate-500">{prospect.address ?? "Address not provided"}</p>{prospect.phone && <p className="mt-1 text-xs text-slate-600">{prospect.phone}</p>}{prospect.website && <a className="mt-1 inline-block text-xs font-semibold text-blue-700 underline" href={prospect.website} target="_blank" rel="noreferrer">Website</a>}</div><button disabled={prospect.alreadySaved || saving} onClick={() => void createLead({ businessName: prospect.businessName, type, contactName: "", email: "", phone: prospect.phone ?? "", website: prospect.website ?? "", address: prospect.address ?? "", city, state, notes: prospect.mapsUrl ? `OpenStreetMap: ${prospect.mapsUrl}` : "", source: "AI_DISCOVERY" })} className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900 disabled:opacity-50">{prospect.alreadySaved ? "Already in your list" : "Save business"}</button></div></div>)}</div>}
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
