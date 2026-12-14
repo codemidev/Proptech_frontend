@@ -290,10 +290,25 @@ export function AgentDetailsDrawer({
     finally { setKycBusy(""); }
   }
   async function openKycDocument(documentId: string) {
-    setKycBusy(documentId); setKycError("");
-    try { const result = await getAgentKycDocumentUrl(documentId, getToken); window.open(result.data.url, "_blank", "noopener,noreferrer"); }
-    catch (error) { setKycError(error instanceof Error ? error.message : "Unable to open identity document."); }
-    finally { setKycBusy(""); }
+    // Open the tab during the click gesture; opening only after the API
+    // request resolves is commonly blocked by browser popup protection.
+    const documentWindow = window.open("about:blank", "_blank");
+    if (!documentWindow) {
+      setKycError("Allow pop-ups for this site to view secure KYC documents.");
+      return;
+    }
+    documentWindow.opener = null;
+    setKycBusy(documentId);
+    setKycError("");
+    try {
+      const result = await getAgentKycDocumentUrl(documentId, getToken);
+      documentWindow.location.href = result.data.url;
+    } catch (error) {
+      documentWindow.close();
+      setKycError(error instanceof Error ? error.message : "Unable to open identity document.");
+    } finally {
+      setKycBusy("");
+    }
   }
 
   if (!open || !agent) return null;
