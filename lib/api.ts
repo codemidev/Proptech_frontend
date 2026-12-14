@@ -251,11 +251,21 @@ export async function apiFetch<T = unknown>(
       );
     }
 
-    throw new Error(
+    const baseMessage =
       data?.error ||
       data?.message ||
       data?.details?.message ||
-      `API request failed: ${response.status}`,
+      `API request failed: ${response.status}`;
+    const requiredPermission =
+      typeof data?.requiredPermission === "string"
+        ? data.requiredPermission
+        : typeof data?.details?.requiredPermission === "string"
+          ? data.details.requiredPermission
+          : "";
+    throw new Error(
+      requiredPermission
+        ? `${baseMessage}. Required permission: ${requiredPermission}. Ask the Super Admin to grant this permission to the designated KYC administrator.`
+        : baseMessage,
     );
   }
 
