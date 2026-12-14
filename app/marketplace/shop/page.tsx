@@ -240,7 +240,7 @@ export default function MarketplaceShopPage() {
                 <p className="mt-1 text-xs text-slate-500">{product.vendor.businessName}</p>
                 <p className="mt-3 text-lg font-black">{money(product.price,product.currency)}</p>
                 <p className="mt-1 text-xs text-slate-500">{product.quantityAvailable} available</p>
-                <button type="button" disabled={busy===product.id} onClick={()=>void addToCart(product.id)} className="mt-4 w-full rounded-xl bg-[#1A3C6E] px-3 py-2.5 text-sm font-bold text-white disabled:opacity-50">{busy===product.id?"Adding…":"Add to cart"}</button>
+                <button type="button" disabled={busy===product.id} onClick={()=>void addToCart(product.id)} aria-busy={busy===product.id} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1A3C6E] px-3 py-2.5 text-sm font-bold text-white disabled:opacity-50">{busy===product.id && <LoaderCircle size={16} className="animate-spin" aria-hidden="true"/>}{busy===product.id?"Adding…":"Add to cart"}</button>
               </div>
             </article>)}
           </div>
@@ -258,7 +258,7 @@ export default function MarketplaceShopPage() {
                 <p><span className="text-slate-500">Account number:</span> <strong>{item.accountNumber}</strong></p>
               </div>
               {item.status==="REJECTED" && <p className="mt-2 text-xs text-red-700">{item.rejectionReason || "The recipient rejected the submitted proof. Upload a corrected receipt."}</p>}
-              {item.status!=="VERIFIED" && item.status!=="PROOF_SUBMITTED" && <label className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#1A3C6E]/40 px-4 py-3 text-sm font-bold text-[#1A3C6E]"><Upload size={16}/>{busy===item.id?"Uploading proof…":"Upload transfer proof"}<input type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" className="hidden" disabled={busy===item.id} onChange={event=>void uploadProof(item,event.target.files?.[0])}/></label>}
+              {item.status!=="VERIFIED" && item.status!=="PROOF_SUBMITTED" && <label className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#1A3C6E]/40 px-4 py-3 text-sm font-bold text-[#1A3C6E]"><Upload size={16}/>{busy===item.id && <LoaderCircle size={16} className="animate-spin" aria-hidden="true"/>}{busy===item.id?"Uploading proof…":"Upload transfer proof"}<input type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" className="hidden" disabled={busy===item.id} onChange={event=>void uploadProof(item,event.target.files?.[0])}/></label>}
               {item.status==="PROOF_SUBMITTED" && <p className="mt-3 text-sm font-semibold text-amber-800">Proof submitted. Awaiting recipient verification.</p>}
               {item.status==="VERIFIED" && <p className="mt-3 text-sm font-semibold text-emerald-700">Payment verified.</p>}
             </article>)}
@@ -272,7 +272,7 @@ export default function MarketplaceShopPage() {
           <div className="mt-4 space-y-3">
             {cart?.items.map(item=><div key={item.id} className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3">
               <div className="min-w-0"><p className="truncate text-sm font-bold">{item.product.title}</p><p className="text-xs text-slate-500">{item.product.vendor.businessName}</p></div>
-              <div className="flex items-center gap-2"><button type="button" onClick={()=>void changeQuantity(item,item.quantity-1)} className="rounded-md border border-slate-200 p-1"><Minus size={14}/></button><span className="w-5 text-center text-sm font-bold">{item.quantity}</span><button type="button" onClick={()=>void changeQuantity(item,item.quantity+1)} className="rounded-md border border-slate-200 p-1"><Plus size={14}/></button><button type="button" onClick={()=>void changeQuantity(item,0)} className="rounded-md p-1 text-red-600"><Trash2 size={14}/></button></div>
+              <div className="flex items-center gap-2"><button type="button" disabled={busy===item.id} onClick={()=>void changeQuantity(item,item.quantity-1)} aria-busy={busy===item.id} className="rounded-md border border-slate-200 p-1 disabled:opacity-50">{busy===item.id ? <LoaderCircle size={14} className="animate-spin"/> : <Minus size={14}/>}</button><span className="w-5 text-center text-sm font-bold">{item.quantity}</span><button type="button" disabled={busy===item.id} onClick={()=>void changeQuantity(item,item.quantity+1)} aria-busy={busy===item.id} className="rounded-md border border-slate-200 p-1 disabled:opacity-50">{busy===item.id ? <LoaderCircle size={14} className="animate-spin"/> : <Plus size={14}/>}</button><button type="button" disabled={busy===item.id} onClick={()=>void changeQuantity(item,0)} aria-busy={busy===item.id} className="rounded-md p-1 text-red-600 disabled:opacity-50">{busy===item.id ? <LoaderCircle size={14} className="animate-spin"/> : <Trash2 size={14}/>}</button></div>
             </div>)}
           </div>
           <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-4"><span className="text-sm text-slate-500">Products subtotal</span><strong>{money(subtotal)}</strong></div>
@@ -281,7 +281,7 @@ export default function MarketplaceShopPage() {
               <p className="text-sm font-semibold">Delivery address</p>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <button type="button" onClick={useCurrentLocation} disabled={locating} aria-pressed={deliveryOption === "CURRENT_LOCATION"} className={`rounded-xl border px-3 py-3 text-left text-xs font-bold transition disabled:opacity-50 ${deliveryOption === "CURRENT_LOCATION" ? "border-yellow-500 bg-yellow-50 text-black" : "border-slate-200 bg-white text-slate-600 hover:border-yellow-400"}`}>
-                  <span className="block text-base" aria-hidden="true">⌖</span>{locating ? "Finding location…" : "Use current location"}
+                  <span className="block text-base" aria-hidden="true">{locating ? <LoaderCircle size={17} className="animate-spin"/> : "⌖"}</span>{locating ? "Finding location…" : "Use current location"}
                 </button>
                 <button type="button" onClick={() => { setDeliveryOption("MANUAL"); setDeliveryCoordinates(null); setAddress(""); }} aria-pressed={deliveryOption === "MANUAL"} className={`rounded-xl border px-3 py-3 text-left text-xs font-bold transition ${deliveryOption === "MANUAL" ? "border-yellow-500 bg-yellow-50 text-black" : "border-slate-200 bg-white text-slate-600 hover:border-yellow-400"}`}>
                   <span className="block text-base" aria-hidden="true">✎</span>Enter address manually
@@ -299,7 +299,7 @@ export default function MarketplaceShopPage() {
               <label className={`cursor-pointer rounded-xl border p-4 ${paymentMethod==="KUUN"?"border-[#1A3C6E] bg-blue-50":"border-slate-200"} ${!options.kuunEnabled?"opacity-50":""}`}><input type="radio" checked={paymentMethod==="KUUN"} disabled={!options.kuunEnabled} onChange={()=>setPaymentMethod("KUUN")} className="mr-2"/> <strong className="text-sm">Kuun bank transfer</strong><p className="mt-1 text-xs text-slate-500">{options.kuunEnabled?"Pay each merchant and Aviritech separately, then upload proof.":"Temporarily unavailable until Aviritech configures its receiving account and fee."}</p></label>
             </div>
           </div>
-          <button type="button" disabled={busy==="checkout"||!cart?.items.length} onClick={()=>void checkout()} className="mt-6 w-full rounded-xl bg-[#1A3C6E] px-4 py-3 text-sm font-black text-white disabled:opacity-50">{busy==="checkout"?"Preparing checkout…":paymentMethod==="KUUN"?"Continue to transfer instructions":"Continue to Flutterwave"}</button>
+          <button type="button" disabled={busy==="checkout"||!cart?.items.length} onClick={()=>void checkout()} className="mt-6 w-full rounded-xl bg-[#1A3C6E] px-4 py-3 text-sm font-black text-white disabled:opacity-50">{busy==="checkout" && <LoaderCircle size={17} className="animate-spin" aria-hidden="true"/>}{busy==="checkout"?"Preparing checkout…":paymentMethod==="KUUN"?"Continue to transfer instructions":"Continue to Flutterwave"}</button>
         </div>
       </div>}
     </main>
