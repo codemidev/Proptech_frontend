@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   Droplet,
@@ -18,11 +18,15 @@ import { TopAppBar } from "@/components/shell/TopAppBar";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 
+type ConfirmedLease = {
+  id: string;
+  leaseNumber: string;
+  property: { id: string; title: string };
+};
+
 type LeaseResponse = {
   success: boolean;
-  data: {
-    property: { id: string; title: string };
-  } | null;
+  data: ConfirmedLease[] | null;
 };
 
 type CreatedRequest = {
@@ -51,13 +55,19 @@ const priorities = [
 
 type Step = "category" | "details" | "submitted";
 
-export default function NewMaintenanceRequestPage() {
+function NewMaintenanceRequestContent() {
   const { isLoaded, isSignedIn, getToken } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const requestedLeaseId = searchParams.get("leaseId");
 
   const [step, setStep] = useState<Step>("category");
-  const [property, setProperty] = useState<{ id: string; title: string } | null>(null);
+  const [leases, setLeases] = useState<ConfirmedLease[]>([]);
   const [loadingLease, setLoadingLease] = useState(true);
+  const [leaseLoadError, setLeaseLoadError] = useState("");
+  const [leaseReloadKey, setLeaseReloadKey] = useState(0);
+  const selectedLease = leases.find((lease) => lease.id === requestedLeaseId) ?? (!requestedLeaseId ? leases[0] : undefined);
+  const property = selectedLease?.property ?? null;
 
   const [category, setCategory] = useState<string | null>(null);
   const [title, setTitle] = useState("");
@@ -76,17 +86,25 @@ export default function NewMaintenanceRequestPage() {
       return;
     }
 
+    let cancelled = false;
+    setLoadingLease(true);
+    setLeaseLoadError("");
     const loadLease = async () => {
       try {
-        const res = await apiFetch<LeaseResponse>("/api/v1/leases/me", getToken);
-        setProperty(res.data?.property ?? null);
+        const res = await apiFetch<LeaseResponse>("/api/v1/leases/me/confirmed", getToken);
+        if (!cancelled) setLeases(res.data ?? []);
+      } catch (err) {
+        if (!cancelled) {
+          setLeaseLoadError(err instanceof Error ? err.message : "Unable to load your active rentals.");
+        }
       } finally {
-        setLoadingLease(false);
+        if (!cancelled) setLoadingLease(false);
       }
     };
 
-    loadLease();
-  }, [isLoaded, isSignedIn, getToken, router]);
+    void loadLease();
+    return () => { cancelled = true; };
+  }, [isLoaded, isSignedIn, getToken, router, requestedLeaseId, leaseReloadKey]);
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -131,15 +149,25 @@ export default function NewMaintenanceRequestPage() {
     );
   }
 
-  if (!property) {
+  if (leaseLoadError || !property) {
     return (
       <>
         <TopAppBar title="New Request" />
         <div className="px-4 py-12 text-center">
-          <p className="font-semibold">No active rental found</p>
-          <p className="mt-1 text-sm text-black/50">
-            You need an active rental to submit a maintenance request.
+          <p className="font-semibold">{leaseLoadError ? "Unable to load your rentals" : "No active rental found"}</p>
+          <p role={leaseLoadError ? "alert" : undefined} className="mt-1 text-sm text-black/50">
+            {leaseLoadError || "You need a confirmed active tenancy for this property. Choose a rental from My Properties and reopen its management page."}
           </p>
+          {leaseLoadError && (
+            <button
+              type="button"
+              onClick={() => { setLoadingLease(true); setLeaseReloadKey((key) => key + 1); }}
+              className="mt-4 rounded-xl border border-black/15 px-4 py-2 text-sm font-semibold"
+            >
+              Retry
+            </button>
+          )}
+          {!leaseLoadError && <Link href="/dashboard/tenant/properties" className="mt-4 inline-block text-sm font-semibold underline">Back to My Properties</Link>}
         </div>
       </>
     );
@@ -172,8 +200,7 @@ export default function NewMaintenanceRequestPage() {
           </Card>
 
           <p className="max-w-xs text-sm text-black/50">
-            A technician will be assigned to your request. You can track
-            progress from the Maintenance tab.
+            Your request is now visible to eligible verified service providers. You can track provider acceptance and work progress from the Maintenance tab.
           </p>
 
           <Link href="/dashboard/tenant/maintenance" className="w-full max-w-sm">
@@ -190,7 +217,23 @@ export default function NewMaintenanceRequestPage() {
         <TopAppBar title="New Request" />
         <div className="mx-auto max-w-lg px-4 py-4">
           <p className="text-xs font-medium text-black/50">SELECT PROPERTY</p>
-          <Card className="mt-1.5 p-3 text-sm font-medium">{property.title}</Card>
+          <Card className="mt-1.5 space-y-2 p-3 text-sm font-medium">
+            {property.title}
+            {leases.length > 1 && (
+              <label className="block text-xs font-medium text-black/60">
+                Change rental
+                <select
+                  value={selectedLease?.id ?? ""}
+                  onChange={(event) => router.replace(`/dashboard/tenant/maintenance/new?leaseId=${encodeURIComponent(event.target.value)}`)}
+                  className="mt-1 w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm text-black"
+                >
+                  {leases.map((lease) => (
+                    <option key={lease.id} value={lease.id}>{lease.property.title} · {lease.leaseNumber}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </Card>
 
           <p className="mt-5 text-xs font-medium text-black/50">SELECT CATEGORY</p>
           <div className="mt-1.5 grid grid-cols-2 gap-3">
@@ -292,5 +335,21 @@ export default function NewMaintenanceRequestPage() {
         </form>
       </div>
     </>
+  );
+}
+
+
+export default function NewMaintenanceRequestPage() {
+  return (
+    <Suspense
+      fallback={
+        <>
+          <TopAppBar title="New Request" />
+          <p className="px-4 py-8 text-center text-sm text-black/40">Loading...</p>
+        </>
+      }
+    >
+      <NewMaintenanceRequestContent />
+    </Suspense>
   );
 }
