@@ -157,6 +157,7 @@ export default function OwnerTenantApplicationsPage() {
   const [actionSuccess, setActionSuccess] = useState("");
   const [busyId, setBusyId] = useState("");
   const [leaseDialogApplication, setLeaseDialogApplication] = useState<OwnerApplication | null>(null);
+  const [proofDialogUrl, setProofDialogUrl] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const pageSize = 10;
   const orderedApplications = [...applications].sort((a, b) => {
@@ -627,14 +628,13 @@ export default function OwnerTenantApplicationsPage() {
                                 </p>
                               )}
                               {evidenceLink ? (
-                                <a
-                                  href={evidenceLink}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
+                                <button
+                                  type="button"
+                                  onClick={() => setProofDialogUrl(evidenceLink)}
                                   className="mt-3 inline-flex min-h-10 items-center rounded-lg border border-black/15 bg-white px-3 py-2 text-sm font-semibold text-black hover:bg-black/5"
                                 >
                                   View payment proof
-                                </a>
+                                </button>
                               ) : (
                                 <p className="mt-2 text-sm text-black/50">
                                   No viewable proof file attached.
@@ -824,6 +824,35 @@ export default function OwnerTenantApplicationsPage() {
           Back to owner dashboard
         </Link>
       </main>
+
+      <Dialog
+        open={Boolean(proofDialogUrl)}
+        onOpenChange={(open) => {
+          if (!open) setProofDialogUrl(null);
+        }}
+        title="Payment proof"
+        description="Review the payment evidence submitted by the tenant."
+        size="lg"
+        className="border border-neutral-200"
+      >
+        {proofDialogUrl && (
+          <div className="space-y-3">
+            <iframe
+              title="Tenant payment proof"
+              src={proofDialogUrl}
+              className="h-[70vh] min-h-[360px] w-full rounded-xl border border-neutral-200 bg-white"
+            />
+            <a
+              href={proofDialogUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-10 items-center rounded-lg border border-black/15 px-3 py-2 text-sm font-semibold text-black hover:bg-black/5"
+            >
+              Open proof in a new tab
+            </a>
+          </div>
+        )}
+      </Dialog>
 
       <Dialog
         open={Boolean(leaseDialogApplication)}
