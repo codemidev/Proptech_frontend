@@ -212,21 +212,23 @@ export default function MarketplaceShopPage() {
 
   return (
     <main className="min-h-screen bg-[#F7F8FA] text-slate-950">
-      <header className="border-b border-slate-200 bg-white">
+      <header className="border-b border-yellow-400/20 bg-[#050505]">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
-          <Link href="/marketplace" className="flex items-center gap-2 font-black text-[#1A3C6E]"><span className="rounded-xl bg-[#FACC15] p-2"><ShoppingBag size={18}/></span>AVIRITECH <span className="font-medium text-slate-500">Marketplace shop</span></Link>
-          <Link href="/marketplace" className="flex items-center gap-2 text-sm font-semibold text-slate-600"><ArrowLeft size={16}/>Marketplace</Link>
+          <Link href="/dashboard" aria-label="Aviritech dashboard" className="inline-flex items-center">
+            <img src="https://res.cloudinary.com/dcgghkk7q/image/upload/v1759998893/Aviritech_white_text_on_black_background-removebg-preview_1_xlhuzw.png" alt="Aviritech" className="h-10 w-auto max-w-[170px] object-contain"/>
+          </Link>
+          <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-3 py-2 text-sm font-semibold text-white transition hover:border-yellow-400 hover:text-yellow-300"><ArrowLeft size={16}/>Dashboard</Link>
         </div>
       </header>
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div><p className="text-xs font-black uppercase tracking-[.2em] text-[#1A3C6E]">Verified merchants</p><h1 className="mt-2 text-3xl font-black">Shop products</h1><p className="mt-2 text-sm text-slate-500">Products listed by approved Aviritech Marketplace merchants.</p></div>
+          <div><h1 className="text-3xl font-black">Store</h1></div>
           <button type="button" onClick={()=>setShowCheckout(true)} disabled={!cart?.items.length} className="inline-flex items-center gap-2 rounded-xl bg-[#1A3C6E] px-4 py-3 text-sm font-bold text-white disabled:opacity-40"><ShoppingBag size={17}/>Cart ({cart?.items.reduce((sum,item)=>sum+item.quantity,0)||0})</button>
         </div>
         {error && <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
         {notice && <div role="status" className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</div>}
         <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-black">Shop by product category</h2><p className="mt-1 text-xs text-slate-500">Choose a category to see matching products as merchants add them.</p></div><button type="button" onClick={() => setSelectedCategory("")} className={`rounded-full px-3 py-2 text-xs font-bold ${selectedCategory ? "border border-slate-200 text-slate-600" : "bg-[#FACC15] text-black"}`}>All products</button></div>
+          <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-black">Categories</h2></div><button type="button" onClick={() => setSelectedCategory("")} className={`rounded-full px-3 py-2 text-xs font-bold ${selectedCategory ? "border border-slate-200 text-slate-600" : "bg-[#FACC15] text-black"}`}>All products</button></div>
           <div className="mt-4 flex flex-wrap gap-2">{categories.map(category => <button key={category.id} type="button" onClick={() => setSelectedCategory(current => current === category.slug ? "" : category.slug)} className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${selectedCategory === category.slug ? "border-[#1A3C6E] bg-[#1A3C6E] text-white" : "border-slate-200 bg-slate-50 text-slate-700 hover:border-[#FACC15] hover:bg-yellow-50"}`}>{category.name}</button>)}</div>
         </section>
         {loading ? <div className="flex justify-center py-24 text-sm text-slate-500"><LoaderCircle className="mr-2 animate-spin"/>Loading products…</div> :
