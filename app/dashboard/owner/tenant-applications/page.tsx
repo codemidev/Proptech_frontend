@@ -837,11 +837,21 @@ export default function OwnerTenantApplicationsPage() {
       >
         {proofDialogUrl && (
           <div className="space-y-3">
-            <iframe
-              title="Tenant payment proof"
-              src={proofDialogUrl}
-              className="h-[70vh] min-h-[360px] w-full rounded-xl border border-neutral-200 bg-white"
-            />
+            <div className="flex max-h-[72vh] min-h-[240px] w-full items-center justify-center overflow-auto rounded-xl border border-neutral-200 bg-neutral-100 p-2">
+              {/\.(?:png|jpe?g|gif|webp|avif|bmp|svg)(?:[?#]|$)/i.test(proofDialogUrl) ? (
+                <img
+                  src={proofDialogUrl}
+                  alt="Tenant payment proof"
+                  className="block max-h-[68vh] max-w-full object-contain"
+                />
+              ) : (
+                <iframe
+                  title="Tenant payment proof"
+                  src={proofDialogUrl}
+                  className="h-[68vh] min-h-[360px] w-full rounded-lg bg-white"
+                />
+              )}
+            </div>
             <a
               href={proofDialogUrl}
               target="_blank"
