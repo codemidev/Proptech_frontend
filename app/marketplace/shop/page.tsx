@@ -88,6 +88,16 @@ export default function MarketplaceShopPage() {
     } finally { setLoading(false); }
   }, [getToken, isSignedIn, selectedCategory]);
 
+  useEffect(() => {
+    const requestedCategory = new URLSearchParams(window.location.search).get("category")?.trim().toLowerCase();
+    if (!requestedCategory || !categories.length) return;
+    const match = categories.find(category =>
+      category.slug.toLowerCase() === requestedCategory ||
+      category.name.trim().toLowerCase() === requestedCategory
+    );
+    if (match && match.slug !== selectedCategory) setSelectedCategory(match.slug);
+  }, [categories, selectedCategory]);
+
   useEffect(() => { if (isLoaded) void load(); }, [isLoaded, load]);
 
   const subtotal = useMemo(() => Number(cart?.subtotal || 0), [cart]);
