@@ -240,7 +240,7 @@ export default function MarketplacePage() {
             <p className="text-xs font-black uppercase tracking-[.22em] text-black/70">Home living, all in one place</p>
             <h1 className="mt-3 max-w-2xl text-3xl font-black leading-tight text-black sm:text-5xl">Everything your home needs. One marketplace.</h1>
             <p className="mt-4 max-w-xl text-sm leading-6 text-black sm:text-base">Discover household goods, smart-home technology, trusted skilled professionals and delivery services from one convenient destination.</p>
-            <a href="#categories" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-black px-5 py-3 text-sm font-black text-[#FACC15] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#202020]">Explore marketplace <ArrowRight size={17} /></a>
+            <Link href="/marketplace/shop" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-black px-5 py-3 text-sm font-black text-[#FACC15] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#202020]">Explore marketplace <ArrowRight size={17} /></Link>
           </div>
           <div className="grid grid-cols-2 gap-3 md:pr-2">
             {[{icon:ShoppingBasket,title:"Shop essentials",desc:"Products for everyday living",color:"text-cyan-300",tile:"bg-cyan-400/15"},{icon:Lightbulb,title:"Smart home",desc:"IoT and connected devices",color:"text-violet-300",tile:"bg-violet-400/15"},{icon:Wrench,title:"Book professionals",desc:"Skills and home services",color:"text-emerald-300",tile:"bg-emerald-400/15"},{icon:Truck,title:"Get it delivered",desc:"Convenient home delivery",color:"text-orange-300",tile:"bg-orange-400/15"}].map((item) => {
@@ -272,7 +272,7 @@ export default function MarketplacePage() {
               <span className="inline-flex rounded-full border border-black/15 bg-black/5 px-3 py-1 text-[10px] font-black uppercase tracking-[.16em]">Smart living collection</span>
               <h3 className="mt-5 max-w-md text-3xl font-black leading-[1.05] sm:text-4xl">A smarter home starts with the little things.</h3>
               <p className="mt-3 max-w-sm text-sm leading-6 text-black/70">Explore connected devices, home security and technology that makes everyday living easier.</p>
-              <Link href="#categories" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-black px-4 py-3 text-xs font-black text-[#FACC15] transition duration-300 hover:-translate-y-1 hover:bg-[#202020]">Explore smart living <ArrowRight size={15}/></Link>
+              <Link href="/marketplace/shop?category=IoT%20%26%20Smart%20Home" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-black px-4 py-3 text-xs font-black text-[#FACC15] transition duration-300 hover:-translate-y-1 hover:bg-[#202020]">Explore smart living <ArrowRight size={15}/></Link>
             </div>
           </article>
           <article className="group relative isolate min-h-[250px] overflow-hidden rounded-[1.6rem] border border-white/10 bg-[linear-gradient(145deg,#202b3b,#10151e_72%)] p-6 sm:min-h-[290px] sm:p-7">
@@ -317,11 +317,11 @@ export default function MarketplacePage() {
         {visibleCategories.length ? <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {visibleCategories.map((category) => {
             const Icon = category.icon;
-            return <article key={category.id} className="rounded-2xl border border-white/10 bg-[#101010] p-5 shadow-[0_0_30px_rgba(250,204,21,0.035)] transition hover:-translate-y-0.5 hover:border-yellow-400/40 hover:bg-[#14140e]">
+            return <Link key={category.id} href={category.group === "Services" ? "/dashboard/owner/maintenance" : `/marketplace/shop?category=${encodeURIComponent(category.label)}`} className="group block rounded-2xl border border-white/10 bg-[#101010] p-5 shadow-[0_0_30px_rgba(250,204,21,0.035)] transition hover:-translate-y-0.5 hover:border-yellow-400/40 hover:bg-[#14140e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400">
               <div className="flex items-start justify-between"><span className="flex h-11 w-11 items-center justify-center rounded-xl bg-yellow-400/10 text-yellow-300"><Icon size={22}/></span><span className="rounded-full border border-white/10 bg-black/40 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-gray-400">{category.group}</span></div>
               <h3 className="mt-4 font-extrabold">{category.label}</h3><p className="mt-1 min-h-10 text-sm leading-5 text-gray-400">{category.description}</p>
-              <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-yellow-300">Explore category <ChevronRight size={15}/></div>
-            </article>;
+              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-yellow-300 transition group-hover:gap-2">Explore category <ChevronRight size={15}/></span>
+            </Link>;
           })}
         </div> : <div className="mt-5 rounded-2xl border border-dashed border-white/15 bg-[#101010] p-10 text-center text-sm text-gray-400">No categories match that search.</div>}
       </section>
