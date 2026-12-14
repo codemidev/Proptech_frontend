@@ -257,7 +257,16 @@ export default function TenantDashboard() {
           getToken,
         );
 
-        if (active) setProperties(res.data.properties);
+        if (active) {
+          // LandVault parcels are verification assets, not tenant sale products.
+          // Keep certified non-sale LandVault records available in their own flow.
+          setProperties(
+            res.data.properties.filter(
+              (property) =>
+                !(property.landVault && property.listingType === "SALE"),
+            ),
+          );
+        }
       } catch (err) {
         if (!active) return;
         setProperties([]);
