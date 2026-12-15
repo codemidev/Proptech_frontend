@@ -277,6 +277,9 @@ export default function AdminDashboard() {
                 icon={<UsersIcon />}
                 label="Users"
                 badge={stats.totalUsers}
+                onClick={() => {
+                  window.location.href = "/dashboard/admin/users";
+                }}
               />
 
               <SidebarItem
