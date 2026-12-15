@@ -19,7 +19,8 @@ type PropertyReviewStepProps = {
   media: PropertyMedia[];
   amenities: Amenity[];
   features: Feature[];
-  onEditStep: (step: number) => void;\n  locationStep?: number;
+  onEditStep: (step: number) => void;
+  locationStep?: number;
   showAeroOption?: boolean;
   requestAeroInspection?: boolean;
   aeroInspectionFee?: { fee: number; currency: string } | null;
