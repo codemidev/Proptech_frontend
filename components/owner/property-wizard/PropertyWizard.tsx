@@ -1652,7 +1652,7 @@ export function PropertyWizard({
        * STEP 6:
        * Persist address, coordinates and the building for this property.
        */
-      if (step === 6) {
+      if (step === locationStep) {
         let stepData = latestData;
 
         const addressResponse =
@@ -1834,7 +1834,7 @@ export function PropertyWizard({
        * STEP 7:
        * Re-persist the complete address before final submission.
        */
-      if (step === 7) {
+      if (step === buildingStep) {
         if (!latestData.districtId) {
           throw new Error(
             "A district is required before submitting the property.",
@@ -2013,7 +2013,7 @@ export function PropertyWizard({
       }
     }
 
-    if (step === 6) {
+    if (step === locationStep) {
       if (!value.countryId) {
         setError(
           "Please select a country.",
@@ -2060,7 +2060,7 @@ export function PropertyWizard({
     }
 
 
-    if (step === 7) {
+    if (step === buildingStep) {
       if (!value.districtId) {
         setError("The district has not been resolved. Save the Location step again.");
         return false;
@@ -2177,7 +2177,7 @@ export function PropertyWizard({
       console.log("[PropertyWizard] SUBMIT: saving final property state");
 
       await saveCurrentStep(
-        7,
+        buildingStep,
         data,
       );
 
