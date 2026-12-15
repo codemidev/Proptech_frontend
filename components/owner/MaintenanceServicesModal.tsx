@@ -126,7 +126,7 @@ export function MaintenanceServicesModal({ open, propertyId, propertyName, onClo
           <section className="mt-8">
             <div className="mb-4"><h3 className="text-lg font-black text-slate-950">Merchant Vendors</h3><p className="mt-1 text-sm text-slate-500">Find materials, equipment and supplies from marketplace merchants.</p></div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {merchantCategories.map((category) => <a key={category} href={`/dashboard/tenant/marketplace?category=${encodeURIComponent(category)}`} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left transition hover:border-[#FACC15] hover:bg-white hover:shadow-sm"><div className="text-sm font-bold text-slate-900">{category}</div><div className="mt-1 text-xs text-slate-500">Browse merchants →</div></a>)}
+              {merchantCategories.map((category) => <a key={category} href={`/marketplace/shop?category=${encodeURIComponent(category)}`} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left transition hover:border-[#FACC15] hover:bg-white hover:shadow-sm"><div className="text-sm font-bold text-slate-900">{category}</div><div className="mt-1 text-xs text-slate-500">Browse merchants →</div></a>)}
             </div>
           </section>
           <div className="mt-8 rounded-2xl bg-slate-950 p-5 text-white"><h3 className="font-black">Need something specific?</h3><p className="mt-1 text-sm text-slate-300">Choose a service above and tell us what your property needs. Verified service providers can then accept and manage the work.</p></div>
