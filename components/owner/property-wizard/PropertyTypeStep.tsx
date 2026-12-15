@@ -1,6 +1,7 @@
 "use client";
 
-import { Building2, Check } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Building2, Check, Search } from "lucide-react";
 import type {
   PropertyType,
   PropertyWizardData,
@@ -17,6 +18,8 @@ export function PropertyTypeStep({
   propertyTypes,
   onChange,
 }: Props) {
+  const [search, setSearch] = useState("");
+
   /**
    * Land listings use the dedicated LandVaultX workflow.
    *
@@ -30,8 +33,17 @@ export function PropertyTypeStep({
       item.name?.toUpperCase() !== "LAND",
   );
 
+  const filteredPropertyTypes = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return uploadPropertyTypes;
+    return uploadPropertyTypes.filter((item) =>
+      [item.name, item.category, item.description]
+        .some((part) => String(part ?? "").toLowerCase().includes(query)),
+    );
+  }, [uploadPropertyTypes, search]);
+
   const categories = Array.from(
-    new Set(uploadPropertyTypes.map((item) => item.category)),
+    new Set(filteredPropertyTypes.map((item) => item.category)),
   );
 
   return (
@@ -45,9 +57,21 @@ export function PropertyTypeStep({
         </p>
       </div>
 
+      <div className="mb-6 relative">
+        <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search property types (e.g. school, warehouse, hotel)"
+          aria-label="Search property types"
+          className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-100"
+        />
+      </div>
+
       <div className="space-y-7">
         {categories.map((category) => {
-          const items = uploadPropertyTypes.filter(
+          const items = filteredPropertyTypes.filter(
             (item) => item.category === category,
           );
 
@@ -113,6 +137,11 @@ export function PropertyTypeStep({
             </section>
           );
         })}
+        {filteredPropertyTypes.length === 0 && (
+          <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
+            No matching property type. Try another search term or choose Other Property Type when available.
+          </div>
+        )}
       </div>
     </div>
   );
