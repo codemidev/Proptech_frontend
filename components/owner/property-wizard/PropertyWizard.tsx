@@ -2395,6 +2395,8 @@ export function PropertyWizard({
           return (
             <PropertyReviewStep
               value={data}
+              propertyId={data.propertyId}
+              getToken={effectiveGetToken}
               media={media}
               amenities={amenities}
               features={features}
