@@ -104,21 +104,6 @@ export default function AdminUsersPage() {
     }
   };
 
-  const deactivateUser = async () => {
-    if (!selected || !window.confirm("Deactivate this user account? This does not delete the user's records.")) return;
-    setSaving(true);
-    setError("");
-    try {
-      await apiFetch(`/api/v1/users/${encodeURIComponent(selected.id)}`, getToken, { method: "DELETE" });
-      setSelected(null);
-      await loadUsers();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to deactivate this account.");
-    } finally {
-      setSaving(false);
-    }
-  };
-
   return (
     <main className="min-h-screen bg-[#f7f7f5] px-4 py-6 text-slate-950 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[1500px]">
@@ -144,7 +129,8 @@ export default function AdminUsersPage() {
               <option value="ACTIVE">Active</option>
               <option value="INACTIVE">Inactive</option>
               <option value="SUSPENDED">Suspended</option>
-              <option value="PENDING">Pending</option>
+              <option value="PENDING_APPROVAL">Pending approval</option>
+              <option value="REJECTED">Rejected</option>
             </select>
             <button onClick={() => void loadUsers()} className="h-12 rounded-xl bg-[#FACC15] px-5 text-sm font-bold text-slate-950 hover:bg-yellow-300">Refresh</button>
           </div>
@@ -213,7 +199,7 @@ export default function AdminUsersPage() {
                 <div className="flex flex-wrap gap-2">
                   <button disabled={saving} onClick={() => void updateUser({ isActive: !selected.isActive, status: selected.isActive ? "INACTIVE" : "ACTIVE" })} className="rounded-lg bg-[#FACC15] px-4 py-2.5 text-xs font-bold text-slate-950 disabled:opacity-50">{selected.isActive ? "Deactivate" : "Reactivate"}</button>
                   <button disabled={saving} onClick={() => void updateUser({ isVerified: !selected.isVerified })} className="rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-semibold disabled:opacity-50">{selected.isVerified ? "Remove verified status" : "Mark as verified"}</button>
-                  <button disabled={saving} onClick={() => void deactivateUser()} className="rounded-lg border border-red-200 px-4 py-2.5 text-xs font-semibold text-red-700 disabled:opacity-50">Deactivate record</button>
+                  
                 </div>
                 <p className="text-xs leading-5 text-slate-500">Changes use the existing users.update / users.delete permission checks. Deactivation preserves the user’s records.</p>
               </div>
