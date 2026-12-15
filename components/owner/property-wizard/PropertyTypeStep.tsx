@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Building2, Check, Search } from "lucide-react";
+import { useState } from "react";
+import { Building2, Check } from "lucide-react";
 import type {
   PropertyType,
   PropertyWizardData,
@@ -18,7 +18,7 @@ export function PropertyTypeStep({
   propertyTypes,
   onChange,
 }: Props) {
-  const [search, setSearch] = useState("");
+  const [activeCategory, setActiveCategory] = useState("ALL");
 
   /**
    * Land listings use the dedicated LandVaultX workflow.
@@ -33,18 +33,16 @@ export function PropertyTypeStep({
       item.name?.toUpperCase() !== "LAND",
   );
 
-  const filteredPropertyTypes = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    if (!query) return uploadPropertyTypes;
-    return uploadPropertyTypes.filter((item) =>
-      [item.name, item.category, item.description]
-        .some((part) => String(part ?? "").toLowerCase().includes(query)),
-    );
-  }, [uploadPropertyTypes, search]);
-
   const categories = Array.from(
-    new Set(filteredPropertyTypes.map((item) => item.category)),
+    new Set(uploadPropertyTypes.map((item) => item.category).filter(Boolean)),
   );
+
+  const visiblePropertyTypes =
+    activeCategory === "ALL"
+      ? uploadPropertyTypes
+      : uploadPropertyTypes.filter(
+          (item) => item.category === activeCategory,
+        );
 
   return (
     <div>
@@ -57,91 +55,96 @@ export function PropertyTypeStep({
         </p>
       </div>
 
-      <div className="mb-6 relative">
-        <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search property types (e.g. school, warehouse, hotel)"
-          aria-label="Search property types"
-          className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-100"
-        />
+      <div
+        className="mb-6 flex gap-2 overflow-x-auto border-b border-slate-200 pb-3"
+        role="tablist"
+        aria-label="Property categories"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeCategory === "ALL"}
+          onClick={() => setActiveCategory("ALL")}
+          className={[
+            "shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition",
+            activeCategory === "ALL"
+              ? "bg-yellow-400 text-slate-950"
+              : "bg-slate-100 text-slate-600 hover:bg-slate-200",
+          ].join(" ")}
+        >
+          All
+        </button>
+
+        {categories.map((category) => (
+          <button
+            key={category}
+            type="button"
+            role="tab"
+            aria-selected={activeCategory === category}
+            onClick={() => setActiveCategory(category)}
+            className={[
+              "shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition",
+              activeCategory === category
+                ? "bg-yellow-400 text-slate-950"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200",
+            ].join(" ")}
+          >
+            {category.replaceAll("_", " ")}
+          </button>
+        ))}
       </div>
 
-      <div className="space-y-7">
-        {categories.map((category) => {
-          const items = filteredPropertyTypes.filter(
-            (item) => item.category === category,
-          );
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {visiblePropertyTypes.map((propertyType) => {
+          const selected = value.propertyTypeId === propertyType.id;
 
           return (
-            <section key={category}>
-              <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
-                {category.replaceAll("_", " ")}
-              </h2>
+            <button
+              key={propertyType.id}
+              type="button"
+              onClick={() =>
+                onChange({
+                  propertyTypeId: propertyType.id,
+                  propertyTypeName: propertyType.name,
+                  propertyTypeCategory: propertyType.category,
+                })
+              }
+              className={[
+                "group relative rounded-2xl border p-5 text-left transition",
+                selected
+                  ? "border-yellow-400 bg-yellow-50 shadow-sm"
+                  : "border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm",
+              ].join(" ")}
+            >
+              {selected && (
+                <span className="absolute right-4 top-4 flex h-6 w-6 items-center justify-center rounded-full bg-yellow-400 text-slate-900">
+                  <Check size={14} strokeWidth={3} />
+                </span>
+              )}
 
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {items.map((propertyType) => {
-                  const selected =
-                    value.propertyTypeId === propertyType.id;
-
-                  return (
-                    <button
-                      key={propertyType.id}
-                      type="button"
-                      onClick={() =>
-                        onChange({
-                          propertyTypeId: propertyType.id,
-                          propertyTypeName: propertyType.name,
-                          propertyTypeCategory: propertyType.category,
-                        })
-                      }
-                      className={[
-                        "group relative rounded-2xl border p-5 text-left transition",
-                        selected
-                          ? "border-yellow-400 bg-yellow-50 shadow-sm"
-                          : "border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm",
-                      ].join(" ")}
-                    >
-                      {selected && (
-                        <span className="absolute right-4 top-4 flex h-6 w-6 items-center justify-center rounded-full bg-yellow-400 text-slate-900">
-                          <Check size={14} strokeWidth={3} />
-                        </span>
-                      )}
-
-                      <div
-                        className={[
-                          "mb-4 flex h-11 w-11 items-center justify-center rounded-xl",
-                          selected
-                            ? "bg-yellow-400"
-                            : "bg-slate-100 group-hover:bg-slate-200",
-                        ].join(" ")}
-                      >
-                        <Building2 size={21} />
-                      </div>
-
-                      <h3 className="font-semibold text-slate-900">
-                        {propertyType.name}
-                      </h3>
-
-                      {propertyType.description && (
-                        <p className="mt-1 text-sm leading-5 text-slate-500">
-                          {propertyType.description}
-                        </p>
-                      )}
-                    </button>
-                  );
-                })}
+              <div
+                className={[
+                  "mb-4 flex h-11 w-11 items-center justify-center rounded-xl",
+                  selected
+                    ? "bg-yellow-400"
+                    : "bg-slate-100 group-hover:bg-slate-200",
+                ].join(" ")}
+              >
+                <Building2 size={21} />
               </div>
-            </section>
+
+              <h3 className="font-semibold text-slate-900">
+                {propertyType.name}
+              </h3>
+
+              {propertyType.description && (
+                <p className="mt-1 text-sm leading-5 text-slate-500">
+                  {propertyType.description}
+                </p>
+              )}
+            </button>
           );
         })}
-        {filteredPropertyTypes.length === 0 && (
-          <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
-            No matching property type. Try another search term or choose Other Property Type when available.
-          </div>
-        )}
       </div>
     </div>
   );
