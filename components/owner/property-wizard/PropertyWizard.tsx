@@ -2209,6 +2209,22 @@ export function PropertyWizard({
        * only when creating/submitting a new SALE property.
        */
       if (!isEditMode && data.listingType === "SALE") {
+        const legalDocuments = await apiFetch<{
+          success: boolean;
+          data: Array<{ type: string }>;
+        }>(
+          `/api/v1/properties/${data.propertyId}/documents`,
+          effectiveGetToken,
+          { cache: "no-store" },
+        );
+        const uploadedTypes = new Set(legalDocuments.data.map((document) => document.type));
+        const hasSurveyPlan = uploadedTypes.has("SURVEY_PLAN");
+        const hasTitleEvidence = ["C_OF_O", "DEED_OF_ASSIGNMENT", "GAZETTE", "EXCISION", "OTHER"]
+          .some((type) => uploadedTypes.has(type));
+        if (!hasSurveyPlan || !hasTitleEvidence) {
+          throw new Error("Before payment, upload a survey plan and at least one root-of-title document in the Legal title documents section.");
+        }
+
         console.log(
           "[PropertyWizard] SUBMIT: initializing SALE payment",
           { propertyId: data.propertyId },
