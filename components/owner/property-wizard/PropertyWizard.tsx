@@ -26,6 +26,7 @@ import { PropertyDetailsStep } from "./PropertyDetailsStep";
 import { LandDetailsStep } from "./LandDetailsStep";
 import { AmenitiesFeaturesStep } from "./AmenitiesFeaturesStep";
 import { PropertyMediaStep } from "./PropertyMediaStep";
+import { PropertyLegalDocumentsStep } from "./PropertyLegalDocumentsStep";
 import { PropertyLocationStep } from "./PropertyLocationStep";
 import { PropertyReviewStep } from "./PropertyReviewStep";
 
@@ -881,42 +882,7 @@ type WizardStep = {
   description: string;
 };
 
-const steps: WizardStep[] = [
-  {
-    id: 1,
-    title: "Property Type",
-    description: "Choose the type of property",
-  },
-  {
-    id: 2,
-    title: "Basic Information",
-    description: "Add the main listing information",
-  },
-  {
-    id: 3,
-    title: "Property Details",
-    description: "Add property specifications",
-  },
-  {
-    id: 4,
-    title: "Amenities & Features",
-    description: "Highlight available features",
-  },
-  {
-    id: 5,
-    title: "Media",
-    description: "Upload property images",
-  },
-  {
-    id: 6,
-    title: "Location",
-    description: "Set the property location",
-  },
-  {
-    id: 7, title: "Building & BIM", description: "Associate a building and BIM model",
-  },
-    { id: 8, title: "Review", description: "Review and submit your listing" },
-];
+
 
 function optionalNumber(
   value: string,
@@ -1317,6 +1283,37 @@ export function PropertyWizard({
     useState<PropertyWizardData>(
       initialPropertyWizardData,
     );
+
+  const isSaleListing = data.listingType === "SALE";
+  const steps = useMemo<WizardStep[]>(() => {
+    const base: WizardStep[] = [
+      { id: 1, title: "Property Type", description: "Choose the type of property" },
+      { id: 2, title: "Basic Information", description: "Add the main listing information" },
+      { id: 3, title: "Property Details", description: "Add property specifications" },
+      { id: 4, title: "Amenities & Features", description: "Highlight available features" },
+      { id: 5, title: "Media", description: "Upload property images" },
+      { id: 6, title: "Location", description: "Set the property location" },
+      { id: 7, title: "Building & BIM", description: "Associate a building and BIM model" },
+      { id: 8, title: "Review", description: "Review and submit your listing" },
+    ];
+    if (isSaleListing) {
+      base.splice(5, 0, {
+        id: 6,
+        title: "Legal & Ownership Documents",
+        description: "Upload sale title and ownership documents",
+      });
+    }
+    return base.map((step, index) => ({ ...step, id: index + 1 }));
+  }, [isSaleListing]);
+  const legalDocumentsStep = isSaleListing ? 6 : -1;
+  const locationStep = isSaleListing ? 7 : 6;
+  const buildingStep = locationStep + 1;
+  const reviewStep = buildingStep + 1;
+
+  const [legalDocumentTypes, setLegalDocumentTypes] = useState<string[]>([]);
+  const handleLegalDocumentTypesChange = useCallback((types: string[]) => {
+    setLegalDocumentTypes(types);
+  }, []);
 
   const [propertyTypes, setPropertyTypes] =
     useState<PropertyType[]>([]);
@@ -1964,6 +1961,16 @@ export function PropertyWizard({
       }
     }
 
+    if (step === legalDocumentsStep) {
+      const hasSurveyPlan = legalDocumentTypes.includes("SURVEY_PLAN");
+      const hasTitleEvidence = ["C_OF_O", "DEED_OF_ASSIGNMENT", "GAZETTE", "EXCISION", "OTHER"]
+        .some((type) => legalDocumentTypes.includes(type));
+      if (!hasSurveyPlan || !hasTitleEvidence) {
+        setError("For sale listings, upload a survey plan and at least one title/ownership document before continuing.");
+        return false;
+      }
+    }
+
     if (step === 2) {
       if (
         value.title.trim().length < 3
@@ -2322,108 +2329,55 @@ export function PropertyWizard({
   const stepContent = useMemo(() => {
     switch (currentStep) {
       case 1:
-        return (
-          <PropertyTypeStep
-            value={data}
-            propertyTypes={
-              propertyTypes
-            }
-            onChange={updateData}
-          />
-        );
-
+        return <PropertyTypeStep value={data} propertyTypes={propertyTypes} onChange={updateData} />;
       case 2:
-        return (
-          <BasicInformationStep
-            value={data}
-            onChange={updateData}
-          />
-        );
-
+        return <BasicInformationStep value={data} onChange={updateData} />;
       case 3:
-        return (
-          <PropertyDetailsStep
-            value={data}
-            onChange={updateData}
-          />
-        );
-
+        return <PropertyDetailsStep value={data} onChange={updateData} />;
       case 4:
+        return <AmenitiesFeaturesStep value={data} amenities={amenities} features={features} onChange={updateData} />;
+      case 5:
+        return <PropertyMediaStep value={data} media={media} getToken={effectiveGetToken} onMediaChange={mediaChanged} />;
+      case legalDocumentsStep:
         return (
-          <AmenitiesFeaturesStep
-            value={data}
-            amenities={amenities}
-            features={features}
-            onChange={updateData}
+          <PropertyLegalDocumentsStep
+            propertyId={data.propertyId}
+            getToken={effectiveGetToken}
+            onDocumentsChange={handleLegalDocumentTypesChange}
           />
         );
-
-      case 5:
+      case locationStep:
+        return <PropertyLocationStep value={data} getToken={effectiveGetToken} onChange={updateData} />;
+      case buildingStep:
+        return <BuildingBIMStep value={data} getToken={effectiveGetToken} onChange={updateData} />;
+      case reviewStep:
         return (
-          <PropertyMediaStep
+          <PropertyReviewStep
             value={data}
             media={media}
-            getToken={
-              effectiveGetToken
-            }
-            onMediaChange={
-              mediaChanged
-            }
-          />
-        );
-
-      case 6:
-        return (
-          <PropertyLocationStep
-            value={data}
-            getToken={
-              effectiveGetToken
-            }
-            onChange={updateData}
-          />
-        );
-        case 7:
-          return (
-            <BuildingBIMStep
-              value={data}
-              getToken={effectiveGetToken}
-              onChange={updateData}
-            />
-          );
-
-        case 8:
-          return (
-            <PropertyReviewStep
-              value={data}
-              media={media}
-              amenities={amenities}
-              features={features}
-              showAeroOption={!isEditMode}
-              requestAeroInspection={requestAeroInspection}
-              aeroInspectionFee={aeroInspectionFee}
-              aeroInspectionFeeError={aeroInspectionFeeError}
-              onRequestAeroInspectionChange={setRequestAeroInspection}
-              onEditStep={(step) => {
+            amenities={amenities}
+            features={features}
+            locationStep={locationStep}
+            showAeroOption={!isEditMode}
+            requestAeroInspection={requestAeroInspection}
+            aeroInspectionFee={aeroInspectionFee}
+            aeroInspectionFeeError={aeroInspectionFeeError}
+            onRequestAeroInspectionChange={setRequestAeroInspection}
+            onEditStep={(step) => {
               setError("");
               setSavedMessage("");
               setCurrentStep(step);
             }}
           />
         );
-
       default:
         return null;
     }
   }, [
-    currentStep,
-    data,
-    propertyTypes,
-    amenities,
-    features,
-    media,
-    effectiveGetToken,
-    updateData,
-    mediaChanged,
+    currentStep, data, propertyTypes, amenities, features, media,
+    effectiveGetToken, updateData, mediaChanged, legalDocumentsStep,
+    locationStep, buildingStep, reviewStep, handleLegalDocumentTypesChange,
+    isEditMode, requestAeroInspection, aeroInspectionFee, aeroInspectionFeeError,
   ]);
 
   if (loading) {
