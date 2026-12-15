@@ -170,6 +170,7 @@ export function PropertyReviewStep({
   amenities,
   features,
   onEditStep,
+  locationStep = 6,
   showAeroOption = false,
   requestAeroInspection = false,
   aeroInspectionFee = null,
@@ -476,7 +477,7 @@ export function PropertyReviewStep({
 
       <Section
         title="Location"
-        step={6}
+        step={locationStep}
         onEdit={onEditStep}
       >
         <div className="space-y-4">
