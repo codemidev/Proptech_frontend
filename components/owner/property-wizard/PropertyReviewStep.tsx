@@ -6,7 +6,8 @@ import {
   MapPin,
   Pencil,
 } from "lucide-react";
-import { resolveMediaUrl } from "@/lib/api";
+import { resolveMediaUrl, type GetToken } from "@/lib/api";
+import { SaleLegalDocumentsStep } from "./SaleLegalDocumentsStep";
 import type {
   Amenity,
   Feature,
@@ -16,6 +17,8 @@ import type {
 
 type PropertyReviewStepProps = {
   value: PropertyWizardData;
+  propertyId: string | null;
+  getToken: GetToken;
   media: PropertyMedia[];
   amenities: Amenity[];
   features: Feature[];
@@ -166,6 +169,8 @@ function ListValue({
 
 export function PropertyReviewStep({
   value,
+  propertyId,
+  getToken,
   media,
   amenities,
   features,
@@ -473,6 +478,10 @@ export function PropertyReviewStep({
           </div>
         )}
       </Section>
+
+      {value.listingType === "SALE" && (
+        <SaleLegalDocumentsStep propertyId={propertyId} value={value} getToken={getToken} />
+      )}
 
       <Section
         title="Location"
