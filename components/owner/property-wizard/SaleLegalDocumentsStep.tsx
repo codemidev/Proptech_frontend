@@ -49,20 +49,8 @@ function documentsForState(state: string): DocumentOption[] {
     { type: "PROPERTY_AGREEMENT", label: "Allocation letter / purchase agreement", hint: "Include allocation or acquisition evidence where relevant." },
     { type: "RECEIPT", label: "Ground rent / land charge receipts", hint: "Upload current receipts where applicable." },
     { type: "LEGAL_OPINION", label: "Lawyer's title search / legal report", hint: "Optional supporting due-diligence report." },
-    { type: "OTHER", label: "Other title evidence", hint: "Use for probate, letters of administration, family consent, court orders, mortgage discharge or state-specific records." },
+    { type: "OTHER", label: "Other title / state records", hint: state.toLowerCase().includes("river") ? "Use for RIVLANDS Certificate of Deposit, Surveyor-General approval, probate, letters of administration, family consent, court orders or mortgage discharge." : state.toLowerCase().includes("lagos") ? "Use for Lagos Form 1C, government scheme clearance, probate, letters of administration, family consent, court orders or mortgage discharge." : "Use for probate, letters of administration, family consent, court orders, mortgage discharge or other title evidence." },
   ];
-  if (state.toLowerCase().includes("river")) {
-    return [
-      ...common,
-      { type: "OTHER", label: "RIVLANDS Certificate of Deposit / Surveyor-General approval", hint: "For relevant RIVLANDS charting, deposit or survey approval records." },
-    ];
-  }
-  if (state.toLowerCase().includes("lagos")) {
-    return [
-      ...common,
-      { type: "OTHER", label: "Lagos Form 1C / government scheme clearance", hint: "Where applicable to the title and transaction; include scheme clearance for relevant government schemes." },
-    ];
-  }
   return common;
 }
 
