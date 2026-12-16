@@ -144,7 +144,7 @@ export default function LandingPage() {
                   <div className={s.me}><span className={s.avatar}>AO</span><div><b>Adebayo Okonkwo</b><small className={s.muted}>Landlord workspace</small></div></div>
                 </aside>
                 <div className={s.dmain}>
-                  <div className={s.crumb}><span>Workspace <i>/</i> Overview</span><small className={s.muted}>Product preview <Ic n="bell" size={16} /></small></div>
+                  <div className={s.crumb}><span>Workspace <i>/</i> Overview</span><small className={s.muted}>Portfolio overview <Ic n="bell" size={16} /></small></div>
                   <div className={s.dhead}>
                     <div><h2 className={s.h2s}>A good day for your properties.</h2><p className={s.muted}>Here’s what’s happening across your portfolio.</p></div>
                     <span className={s.sel}>This month ▾</span>
