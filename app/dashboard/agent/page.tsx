@@ -491,6 +491,7 @@ export default function AgentDashboard() {
   const [landlords, setLandlords] = useState<AgentClient[]>([]);
   const [propertyOwnerOptions, setPropertyOwnerOptions] = useState<AgentClient[]>([]);
   const [propertyOwnerOptionsLoading, setPropertyOwnerOptionsLoading] = useState(false);
+  const [propertyOwnerSearch, setPropertyOwnerSearch] = useState("");
   const [tenants, setTenants] = useState<AgentClient[]>([]);
   const [activeTenancies, setActiveTenancies] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -1545,6 +1546,12 @@ if (!isSignedIn) {
     return null;
   }
 
+  const filteredPropertyOwnerOptions = propertyOwnerOptions.filter((owner) => {
+    const name = [owner.firstName, owner.lastName].filter(Boolean).join(" ");
+    const query = propertyOwnerSearch.trim().toLocaleLowerCase();
+    return !query || name.toLocaleLowerCase().includes(query) || (owner.email ?? "").toLocaleLowerCase().includes(query);
+  });
+
   return (
     <main className="agent-dashboard min-h-screen bg-[#f7f7f5] text-slate-900">
       <AgentNinKycPrompt />
@@ -1830,6 +1837,14 @@ if (!isSignedIn) {
                     <span className="mb-1.5 block text-xs font-bold text-slate-600">
                       Property Owner *
                     </span>
+                    <input
+                      type="search"
+                      value={propertyOwnerSearch}
+                      onChange={(event) => setPropertyOwnerSearch(event.target.value)}
+                      placeholder="Search owner by name or email"
+                      aria-label="Search property owners"
+                      className="mb-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none transition focus:border-[#facc15] focus:ring-2 focus:ring-[#facc15]/20"
+                    />
                     <select
                       value={newProperty.ownerId}
                       onChange={(event) =>
@@ -1841,7 +1856,7 @@ if (!isSignedIn) {
                       className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#facc15] focus:ring-2 focus:ring-[#facc15]/20"
                     >
                       <option value="">Select owner</option>
-                      {propertyOwnerOptions.map((landlord) => {
+                      {filteredPropertyOwnerOptions.map((landlord) => {
                         const name =
                           [landlord.firstName, landlord.lastName]
                             .filter(Boolean)
@@ -1857,9 +1872,12 @@ if (!isSignedIn) {
                         );
                       })}
                     </select>
+                    {propertyOwnerOptions.length > 0 && filteredPropertyOwnerOptions.length === 0 && (
+                      <p className="mt-2 text-[11px] text-slate-500">No owners match your search.</p>
+                    )}
 
                     <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                      {landlords.length === 0 ? (
+                      {propertyOwnerOptions.length === 0 ? (
                         <p className="text-[11px] text-amber-600">
                           {propertyOwnerOptionsLoading
                             ? "Loading existing property owners..."
