@@ -464,6 +464,7 @@ export default function AgentDashboard() {
     accountNumber: "",
   });
   const [payoutBanks, setPayoutBanks] = useState<AgentPayoutBankOption[]>([]);
+  const [payoutBankSearch, setPayoutBankSearch] = useState("");
   const [payoutEarnings, setPayoutEarnings] = useState<AgentPayoutEarnings>({
     commissions: [],
     referralRewards: [],
@@ -2524,6 +2525,16 @@ if (!isSignedIn) {
               <div className="mt-4 space-y-3">
                 <label className="block text-xs font-semibold text-slate-700">
                   Bank
+                  <input
+                    type="search"
+                    value={payoutBankSearch}
+                    onChange={(event) => setPayoutBankSearch(event.target.value)}
+                    placeholder="Search bank name..."
+                    autoComplete="off"
+                    disabled={payoutBanks.length === 0 || payoutLoading}
+                    className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal"
+                    aria-label="Search banks"
+                  />
                   <select
                     value={payoutBank.bankCode}
                     onChange={(event) => {
@@ -2538,8 +2549,10 @@ if (!isSignedIn) {
                     disabled={payoutBanks.length === 0 || payoutLoading}
                     className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal"
                   >
-                    <option value="">{payoutBanks.length ? "Select your bank" : "Loading banks..."}</option>
-                    {payoutBanks.map((bank) => (
+                    <option value="">{payoutBanks.length ? (payoutBanks.some((bank) => bank.name.toLowerCase().includes(payoutBankSearch.trim().toLowerCase())) ? "Select your bank" : "No matching banks") : "Loading banks..."}</option>
+                    {payoutBanks
+                      .filter((bank) => bank.name.toLowerCase().includes(payoutBankSearch.trim().toLowerCase()))
+                      .map((bank) => (
                       <option key={String(bank.id) + "-" + bank.code} value={bank.code}>{bank.name}</option>
                     ))}
                   </select>
