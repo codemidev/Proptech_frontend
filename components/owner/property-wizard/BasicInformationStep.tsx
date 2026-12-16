@@ -110,6 +110,46 @@ export function BasicInformationStep({
           </div>
         </section>
 
+        {value.listingType !== "SALE" && (
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+            <h2 className="text-base font-semibold text-slate-900">
+              Rental legal information
+            </h2>
+            <p className="mt-2 text-sm text-slate-500">
+              Make these terms clear to prospective occupants and ensure the relevant agreement is ready before handover. The exact requirements depend on the state and type of letting.
+            </p>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div>
+                <h3 className="text-sm font-semibold text-slate-800">Landlord and authority</h3>
+                <p className="mt-1 text-sm text-slate-600">Provide the landlord’s name and contact details, and confirm that the person listing the property is the owner or is authorised to let it.</p>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-slate-800">Tenancy or letting agreement</h3>
+                <p className="mt-1 text-sm text-slate-600">State the tenancy type, start date, duration, renewal terms and the parties responsible for signing the agreement.</p>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-slate-800">Rent and payment terms</h3>
+                <p className="mt-1 text-sm text-slate-600">Disclose the rent period, amount due, payment schedule, payment method and whether rent is payable in advance.</p>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-slate-800">Deposits, fees and refunds</h3>
+                <p className="mt-1 text-sm text-slate-600">Break down the caution deposit, agency fee, legal fee and service charges. Explain the conditions and timing for any refundable deposit.</p>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-slate-800">Notice and termination</h3>
+                <p className="mt-1 text-sm text-slate-600">Disclose applicable notice periods, renewal or rent review terms, and the agreed process for ending the tenancy.</p>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-slate-800">Property condition and utilities</h3>
+                <p className="mt-1 text-sm text-slate-600">Record the inventory and condition at handover, utility responsibilities, maintenance obligations and any estate rules.</p>
+              </div>
+            </div>
+            <p className="mt-5 rounded-xl bg-slate-50 p-4 text-xs leading-5 text-slate-600">
+              Keep the signed letting agreement, proof of authority to let, payment receipts and handover/inventory record available. Do not request sale title documents in this rental section.
+            </p>
+          </section>
+        )}
+
         <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
           <h2 className="text-base font-semibold text-slate-900">
             Pricing
