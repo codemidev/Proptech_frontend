@@ -683,16 +683,19 @@ export default function AgentDashboard() {
     setCreatePropertySuccess("");
 
     setPropertyOwnerOptionsLoading(true);
+    let availableOwners = propertyOwnerOptions;
     try {
       const response = await apiFetch<AgentClientsResponse>(
         "/api/v1/agents/me/property-owner-directory",
         getToken,
       );
-      setPropertyOwnerOptions(response.data ?? []);
+      availableOwners = response.data ?? [];
+      setPropertyOwnerOptions(availableOwners);
     } catch (err) {
       setCreatePropertyError(
         err instanceof Error ? err.message : "Unable to load existing property owners.",
       );
+      availableOwners = [];
       setPropertyOwnerOptions([]);
     } finally {
       setPropertyOwnerOptionsLoading(false);
@@ -702,7 +705,7 @@ export default function AgentDashboard() {
       title: "",
       listingType: "RENT",
       propertyTypeId: propertyTypes[0]?.id ?? "",
-      ownerId: propertyOwnerOptions[0]?.id ?? landlords[0]?.id ?? "",
+      ownerId: availableOwners[0]?.id ?? landlords[0]?.id ?? "",
       description: "",
       price: "",
       currency: "NGN",
