@@ -179,6 +179,12 @@ type AgentPayoutBankResponse = {
   };
 };
 
+type AgentPayoutBankOption = {
+  id: number;
+  code: string;
+  name: string;
+};
+
 type AgentPayoutEarning = {
   id: string;
   amount: string;
@@ -457,6 +463,7 @@ export default function AgentDashboard() {
     accountName: "",
     accountNumber: "",
   });
+  const [payoutBanks, setPayoutBanks] = useState<AgentPayoutBankOption[]>([]);
   const [payoutEarnings, setPayoutEarnings] = useState<AgentPayoutEarnings>({
     commissions: [],
     referralRewards: [],
@@ -967,13 +974,17 @@ export default function AgentDashboard() {
     setPayoutLoading(true);
     setPayoutError("");
 
-    const [bankResult, earningsResult] = await Promise.allSettled([
+    const [bankResult, earningsResult, bankDirectoryResult] = await Promise.allSettled([
       apiFetch<AgentPayoutBankResponse>(
         "/api/v1/agents/me/payout/bank-details",
         getToken,
       ),
       apiFetch<AgentPayoutEarningsResponse>(
         "/api/v1/agents/me/payout/earnings",
+        getToken,
+      ),
+      apiFetch<{ success: boolean; data: AgentPayoutBankOption[] }>(
+        "/api/v1/agents/me/payout/banks",
         getToken,
       ),
     ]);
@@ -993,6 +1004,16 @@ export default function AgentDashboard() {
         bankResult.reason instanceof Error
           ? bankResult.reason.message
           : "Unable to load bank details.",
+      );
+    }
+
+    if (bankDirectoryResult.status === "fulfilled") {
+      setPayoutBanks(bankDirectoryResult.value.data ?? []);
+    } else {
+      errors.push(
+        bankDirectoryResult.reason instanceof Error
+          ? bankDirectoryResult.reason.message
+          : "Unable to load the bank directory.",
       );
     }
 
@@ -1018,9 +1039,10 @@ export default function AgentDashboard() {
     setPayoutError("");
     setPayoutNotice("");
 
+    const selectedBank = payoutBanks.find((bank) => bank.code === payoutBank.bankCode);
     const details = {
-      bankCode: payoutBank.bankCode.trim(),
-      bankName: payoutBank.bankName.trim(),
+      bankCode: selectedBank?.code ?? "",
+      bankName: selectedBank?.name ?? "",
       accountName: payoutBank.accountName.trim(),
       accountNumber: payoutBank.accountNumber.trim(),
     };
@@ -1032,7 +1054,7 @@ export default function AgentDashboard() {
       !/^\d{10}$/.test(details.accountNumber)
     ) {
       setPayoutError(
-        "Enter the bank code, bank name, account name and a valid 10-digit account number.",
+        "Select a bank, enter the account name and provide a valid 10-digit account number.",
       );
       return;
     }
@@ -2474,28 +2496,26 @@ if (!isSignedIn) {
 
               <div className="mt-4 space-y-3">
                 <label className="block text-xs font-semibold text-slate-700">
-                  Bank name
-                  <input
-                    value={payoutBank.bankName}
-                    onChange={(event) => setPayoutBank((current) => ({ ...current, bankName: event.target.value }))}
-                    required
-                    maxLength={100}
-                    autoComplete="off"
-                    className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal"
-                    placeholder="e.g. Access Bank"
-                  />
-                </label>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Bank code
-                  <input
+                  Bank
+                  <select
                     value={payoutBank.bankCode}
-                    onChange={(event) => setPayoutBank((current) => ({ ...current, bankCode: event.target.value }))}
+                    onChange={(event) => {
+                      const selected = payoutBanks.find((bank) => bank.code === event.target.value);
+                      setPayoutBank((current) => ({
+                        ...current,
+                        bankCode: selected?.code ?? "",
+                        bankName: selected?.name ?? "",
+                      }));
+                    }}
                     required
-                    maxLength={30}
-                    autoComplete="off"
-                    className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal"
-                    placeholder="Bank code"
-                  />
+                    disabled={payoutBanks.length === 0 || payoutLoading}
+                    className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal"
+                  >
+                    <option value="">{payoutBanks.length ? "Select your bank" : "Loading banks..."}</option>
+                    {payoutBanks.map((bank) => (
+                      <option key={String(bank.id) + "-" + bank.code} value={bank.code}>{bank.name}</option>
+                    ))}
+                  </select>
                 </label>
                 <label className="block text-xs font-semibold text-slate-700">
                   Account name
