@@ -488,6 +488,8 @@ export default function AgentDashboard() {
   const [mediaError, setMediaError] = useState("");
   const [mediaUploading, setMediaUploading] = useState(false);
   const [landlords, setLandlords] = useState<AgentClient[]>([]);
+  const [propertyOwnerOptions, setPropertyOwnerOptions] = useState<AgentClient[]>([]);
+  const [propertyOwnerOptionsLoading, setPropertyOwnerOptionsLoading] = useState(false);
   const [tenants, setTenants] = useState<AgentClient[]>([]);
   const [activeTenancies, setActiveTenancies] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -676,15 +678,31 @@ export default function AgentDashboard() {
     }
   }
 
-  function openAddProperty() {
+  async function openAddProperty() {
     setCreatePropertyError("");
     setCreatePropertySuccess("");
+
+    setPropertyOwnerOptionsLoading(true);
+    try {
+      const response = await apiFetch<AgentClientsResponse>(
+        "/api/v1/agents/me/property-owner-directory",
+        getToken,
+      );
+      setPropertyOwnerOptions(response.data ?? []);
+    } catch (err) {
+      setCreatePropertyError(
+        err instanceof Error ? err.message : "Unable to load existing property owners.",
+      );
+      setPropertyOwnerOptions([]);
+    } finally {
+      setPropertyOwnerOptionsLoading(false);
+    }
 
     setNewProperty({
       title: "",
       listingType: "RENT",
       propertyTypeId: propertyTypes[0]?.id ?? "",
-      ownerId: landlords[0]?.id ?? "",
+      ownerId: propertyOwnerOptions[0]?.id ?? landlords[0]?.id ?? "",
       description: "",
       price: "",
       currency: "NGN",
@@ -788,6 +806,10 @@ export default function AgentDashboard() {
         );
         return [createdOwner, ...withoutDuplicate];
       });
+      setPropertyOwnerOptions((current) => [
+        createdOwner,
+        ...current.filter((owner) => owner.id !== createdOwner.id),
+      ]);
 
       setNewProperty((current) => ({
         ...current,
@@ -1815,7 +1837,7 @@ if (!isSignedIn) {
                       className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#facc15] focus:ring-2 focus:ring-[#facc15]/20"
                     >
                       <option value="">Select owner</option>
-                      {landlords.map((landlord) => {
+                      {propertyOwnerOptions.map((landlord) => {
                         const name =
                           [landlord.firstName, landlord.lastName]
                             .filter(Boolean)
@@ -1835,11 +1857,13 @@ if (!isSignedIn) {
                     <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                       {landlords.length === 0 ? (
                         <p className="text-[11px] text-amber-600">
-                          No authorized property owners are currently available in your network.
+                          {propertyOwnerOptionsLoading
+                            ? "Loading existing property owners..."
+                            : "No existing property owner accounts are available in your organization."}
                         </p>
                       ) : (
                         <p className="text-[11px] text-slate-400">
-                          Select an existing owner or create a new owner account.
+                          Select an existing property owner in Aviritech or create a new owner account.
                         </p>
                       )}
 
