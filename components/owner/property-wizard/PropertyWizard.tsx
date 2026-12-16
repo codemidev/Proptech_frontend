@@ -1963,10 +1963,12 @@ export function PropertyWizard({
 
     if (step === legalDocumentsStep) {
       const hasSurveyPlan = legalDocumentTypes.includes("SURVEY_PLAN");
-      const hasTitleEvidence = ["C_OF_O", "DEED_OF_ASSIGNMENT", "GAZETTE", "EXCISION", "OTHER"]
+      // Gazette and excision records support land-status checks; they are
+      // not, by themselves, evidence that the seller holds transferable title.
+      const hasRootOfTitle = ["C_OF_O", "DEED_OF_ASSIGNMENT", "OTHER"]
         .some((type) => legalDocumentTypes.includes(type));
-      if (!hasSurveyPlan || !hasTitleEvidence) {
-        setError("For sale listings, upload a survey plan and at least one title/ownership document before continuing.");
+      if (!hasSurveyPlan || !hasRootOfTitle) {
+        setError("For sale listings, upload a survey plan and root-of-title evidence (such as a C of O, registered deed, or other ownership document) before continuing.");
         return false;
       }
     }
