@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import { Bug, X, Send, MessageSquareText, CheckCircle2, LogIn } from "lucide-react";
 
-const API = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\\/$/, "");
+const API = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 
 export default function TesterReportWidget() {
   const { getToken, isSignedIn } = useAuth();
+  const [mounted, setMounted] = useState(false);
   const [enabled, setEnabled] = useState(true);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -19,6 +21,7 @@ export default function TesterReportWidget() {
   const [description, setDescription] = useState("");
 
   useEffect(() => {
+    setMounted(true);
     let active = true;
     fetch(`${API}/api/v1/tester-reports/status`, { cache: "no-store" })
       .then(async (response) => {
@@ -29,6 +32,7 @@ export default function TesterReportWidget() {
         if (active && typeof result?.data?.enabled === "boolean") setEnabled(result.data.enabled);
       })
       .catch(() => {
+        // Fail open for visibility if the status service is temporarily unavailable.
         if (active) setEnabled(true);
       });
     return () => { active = false; };
@@ -45,13 +49,9 @@ export default function TesterReportWidget() {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({
-          category,
-          title,
-          description,
-          pageUrl: window.location.href,
+          category, title, description, pageUrl: window.location.href,
           appVersion: process.env.NEXT_PUBLIC_APP_VERSION || "unknown",
-          browser: navigator.userAgent,
-          device: navigator.platform,
+          browser: navigator.userAgent, device: navigator.platform,
         }),
       });
       const result = await response.json();
@@ -66,32 +66,29 @@ export default function TesterReportWidget() {
     }
   }
 
-  if (!enabled) return null;
+  if (!mounted || !enabled) return null;
 
-  return (
+  return createPortal(
     <>
       <button
         type="button"
         aria-label="Submit testing report"
         onClick={() => { setOpen((value) => !value); setSent(false); setError(""); }}
-        className="fixed bottom-5 right-5 z-[9999] flex h-14 w-14 items-center justify-center rounded-full border-2 border-black bg-yellow-400 text-black shadow-2xl transition hover:scale-105 focus:outline-none focus:ring-4 focus:ring-yellow-300/50"
+        style={{ position: "fixed", right: "max(1.25rem, env(safe-area-inset-right))", bottom: "max(1.25rem, env(safe-area-inset-bottom))", zIndex: 2147483647 }}
+        className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-black bg-yellow-400 text-black shadow-2xl transition hover:scale-105 focus:outline-none focus:ring-4 focus:ring-yellow-300/50"
       >
         {open ? <X size={23} /> : <Bug size={23} />}
       </button>
 
       {open && (
         <section
-          className="fixed bottom-24 right-5 z-[9999] w-[min(92vw,390px)] overflow-hidden rounded-2xl border border-black/10 bg-white text-slate-900 shadow-2xl dark:border-white/10 dark:bg-[#111] dark:text-white"
           aria-label="Testing report form"
+          style={{ position: "fixed", right: "max(1.25rem, env(safe-area-inset-right))", bottom: "max(6rem, calc(env(safe-area-inset-bottom) + 5rem))", zIndex: 2147483647 }}
+          className="w-[min(92vw,390px)] overflow-hidden rounded-2xl border border-black/10 bg-white text-slate-900 shadow-2xl dark:border-white/10 dark:bg-[#111] dark:text-white"
         >
           <header className="flex items-center gap-3 bg-yellow-400 px-5 py-4 text-black">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-black text-yellow-300">
-              <MessageSquareText size={20} />
-            </span>
-            <div>
-              <p className="font-bold">Help improve Aviritech</p>
-              <p className="text-xs opacity-75">Testing mode is enabled</p>
-            </div>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-black text-yellow-300"><MessageSquareText size={20} /></span>
+            <div><p className="font-bold">Help improve Aviritech</p><p className="text-xs opacity-75">Testing mode is enabled</p></div>
           </header>
           <div className="p-5">
             {sent ? (
@@ -110,22 +107,15 @@ export default function TesterReportWidget() {
               </div>
             ) : (
               <form onSubmit={submit} className="space-y-3">
-                <label className="block text-xs font-semibold">
-                  Report type
+                <label className="block text-xs font-semibold">Report type
                   <select value={category} onChange={(event) => setCategory(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent px-3 py-2.5 text-sm dark:border-white/15">
-                    <option value="BUG">Bug / something broken</option>
-                    <option value="UX">Confusing experience</option>
-                    <option value="FEATURE">Feature suggestion</option>
-                    <option value="SECURITY">Security concern</option>
-                    <option value="OTHER">Other feedback</option>
+                    <option value="BUG">Bug / something broken</option><option value="UX">Confusing experience</option><option value="FEATURE">Feature suggestion</option><option value="SECURITY">Security concern</option><option value="OTHER">Other feedback</option>
                   </select>
                 </label>
-                <label className="block text-xs font-semibold">
-                  Short title
+                <label className="block text-xs font-semibold">Short title
                   <input required maxLength={180} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="What happened?" className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent px-3 py-2.5 text-sm dark:border-white/15" />
                 </label>
-                <label className="block text-xs font-semibold">
-                  Details
+                <label className="block text-xs font-semibold">Details
                   <textarea required maxLength={8000} rows={4} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Describe the steps and what you expected..." className="mt-1 w-full resize-y rounded-lg border border-slate-200 bg-transparent px-3 py-2.5 text-sm dark:border-white/15" />
                 </label>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Your account and current page details are attached automatically. Please do not include passwords or sensitive personal data.</p>
@@ -138,6 +128,7 @@ export default function TesterReportWidget() {
           </div>
         </section>
       )}
-    </>
+    </>,
+    document.body
   );
 }
