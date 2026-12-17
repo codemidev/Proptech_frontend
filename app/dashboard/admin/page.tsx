@@ -358,6 +358,11 @@ export default function AdminDashboard() {
                 icon={<ActivityIcon />}
                 label="Audit Logs"
               />
+              <SidebarItem
+                icon={<ShieldIcon />}
+                label="Quality & Testing"
+                onClick={() => { window.location.href = "/dashboard/admin/quality"; }}
+              />
             </nav>
 
             <div className="my-6 border-t border-gray-100" />
@@ -398,6 +403,12 @@ export default function AdminDashboard() {
                   {item}
                 </button>
               ))}
+              <button
+                onClick={() => { window.location.href = "/dashboard/admin/quality"; }}
+                className="whitespace-nowrap rounded-xl bg-yellow-100 px-4 py-2 text-xs font-bold text-gray-900"
+              >
+                Quality & Testing
+              </button>
             </div>
 
             {/* PAGE HEADER */}
