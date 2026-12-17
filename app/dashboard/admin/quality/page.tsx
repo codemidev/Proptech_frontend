@@ -73,8 +73,7 @@ export default function AdminQualityCentrePage() {
       await apiFetch(`${endpoint}/reports/${encodeURIComponent(report.id)}`, getToken, {
         method: "PATCH", body: JSON.stringify({ status, adminNote: report.adminNote ?? "" }),
       });
-      setReports(current => current.map(item => item.id === report.id ? { ...item, status } : item));
-      setCounts(current => ({ ...current }));
+      await load();
       setNotice("Tester report updated.");
     } catch (err) { setError(err instanceof Error ? err.message : "Could not update report."); }
     finally { setSavingId(""); }
