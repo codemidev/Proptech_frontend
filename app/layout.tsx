@@ -5,6 +5,7 @@ import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import "@/lib/fetch-guard";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import TesterReportWidget from "@/components/feedback/TesterReportWidget";
 
 const fontSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -28,7 +29,12 @@ export default function RootLayout({
   return (
     <ClerkProvider>
       <html lang="en" className={fontSans.variable} suppressHydrationWarning>
-        <body><ThemeProvider>{children}</ThemeProvider></body>
+        <body>
+          <ThemeProvider>
+            {children}
+            <TesterReportWidget />
+          </ThemeProvider>
+        </body>
       </html>
     </ClerkProvider>
   );
