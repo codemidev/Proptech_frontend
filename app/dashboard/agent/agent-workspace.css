@@ -588,3 +588,109 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+
+/* Icon-led module launcher on the existing Agent dashboard. */
+.agent-module-launcher {
+  padding: 1rem;
+  border: 1px solid #e8e9e5;
+  border-radius: 1.15rem;
+  background: #fff;
+  box-shadow: 0 4px 18px rgb(20 28 36 / 3%);
+}
+.agent-module-launcher__heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+}
+.agent-module-launcher__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+.agent-module-tile {
+  display: flex;
+  min-width: 0;
+  min-height: 6.1rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 0.8rem;
+  border: 1px solid #eceee9;
+  border-radius: 0.95rem;
+  background: #fafbf8;
+  color: #252a30;
+  text-align: left;
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+.agent-module-tile:hover {
+  border-color: #e6c43e;
+  background: #fffdf3;
+  transform: translateY(-1px);
+}
+.agent-module-tile__icon {
+  display: grid;
+  width: 2.45rem;
+  height: 2.45rem;
+  place-items: center;
+  border-radius: 0.8rem;
+  background: #fff2b8;
+  color: #806300;
+}
+.agent-module-tile__label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.agent-module-tile--featured {
+  border-color: #f0d66a;
+  background: #fff9df;
+}
+.agent-module-tile--featured .agent-module-tile__icon {
+  background: #facc15;
+  color: #17191c;
+}
+@media (max-width: 767px) {
+  .agent-module-launcher {
+    margin-inline: 0.75rem;
+    padding: 0.85rem;
+    border-radius: 1.05rem;
+  }
+  .agent-module-launcher__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .agent-module-tile {
+    min-height: 5.6rem;
+    padding: 0.65rem;
+    border-radius: 0.85rem;
+  }
+  .agent-module-tile__icon {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .agent-module-tile__label {
+    font-size: 0.69rem;
+  }
+}
+@media (max-width: 360px) {
+  .agent-module-launcher__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.dark .agent-module-launcher {
+  border-color: #2b3038;
+  background: #171b21;
+}
+.dark .agent-module-launcher__heading h2 { color: #f4f5f6; }
+.dark .agent-module-tile {
+  border-color: #343b46;
+  background: #101419;
+  color: #f0f2f4;
+}
+.dark .agent-module-tile:hover { border-color: #b58b00; background: #211e12; }
+.dark .agent-module-tile__icon { background: #302a14; color: #facc15; }
+.dark .agent-module-tile--featured { border-color: #806600; background: #302a14; }
+.dark .agent-module-tile--featured .agent-module-tile__icon { background: #facc15; color: #17191c; }
