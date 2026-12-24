@@ -74,7 +74,7 @@ export default function TesterReportWidget() {
         type="button"
         aria-label="Submit testing report"
         onClick={() => { setOpen((value) => !value); setSent(false); setError(""); }}
-        style={{ position: "fixed", right: "max(1.25rem, env(safe-area-inset-right))", bottom: "max(1.25rem, env(safe-area-inset-bottom))", zIndex: 2147483647 }}
+        style={{ position: "fixed", right: "max(1.25rem, env(safe-area-inset-right))", bottom: "max(2.75rem, calc(env(safe-area-inset-bottom) + 1.5rem))", zIndex: 2147483647 }}
         className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-black bg-yellow-400 text-black shadow-2xl transition hover:scale-105 focus:outline-none focus:ring-4 focus:ring-yellow-300/50"
       >
         {open ? <X size={23} /> : <Bug size={23} />}
@@ -83,7 +83,7 @@ export default function TesterReportWidget() {
       {open && (
         <section
           aria-label="Testing report form"
-          style={{ position: "fixed", right: "max(1.25rem, env(safe-area-inset-right))", bottom: "max(6rem, calc(env(safe-area-inset-bottom) + 5rem))", zIndex: 2147483647 }}
+          style={{ position: "fixed", right: "max(1.25rem, env(safe-area-inset-right))", bottom: "max(7.5rem, calc(env(safe-area-inset-bottom) + 6.5rem))", zIndex: 2147483647 }}
           className="w-[min(92vw,390px)] overflow-hidden rounded-2xl border border-black/10 bg-white text-slate-900 shadow-2xl dark:border-white/10 dark:bg-[#111] dark:text-white"
         >
           <header className="flex items-center gap-3 bg-yellow-400 px-5 py-4 text-black">
