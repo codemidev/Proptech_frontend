@@ -1,5 +1,7 @@
 "use client";
 
+import "./agent-workspace.css";
+
 import { AgentClearanceStatusCard } from "@/components/agent/AgentClearanceStatusCard";
 import { AgentVerificationIdCard } from "@/components/agent/AgentVerificationIdCard";
 import { AgentNinKycPrompt } from "@/components/agent/AgentNinKycPrompt";
