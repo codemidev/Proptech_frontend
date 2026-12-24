@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth, useUser, UserButton } from "@clerk/nextjs";
 import { apiFetch, resolveMediaUrl } from "@/lib/api";
+import { PlusCircle, UsersRound, Building2, ClipboardCheck, UserPlus, Wallet, ShieldCheck, KeyRound, UserRound, Plane, MapPinned } from "lucide-react";
 
 type InspectionStatus =
   | "PENDING"
@@ -2401,21 +2402,6 @@ if (!isSignedIn) {
           </nav>
         </header>
 
-        <div className="agent-mobile-quick-actions" aria-label="Agent quick actions">
-          <button type="button" onClick={openAddProperty}>
-            <span aria-hidden="true">＋</span>
-            <span>Add property</span>
-          </button>
-          <button type="button" onClick={openCreateOwner}>
-            <span aria-hidden="true">＋</span>
-            <span>Add owner</span>
-          </button>
-          <Link href="/dashboard/agent/leads">
-            <span aria-hidden="true">↗</span>
-            <span>Find leads</span>
-          </Link>
-        </div>
-
         {error && (
           <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
             {error}
@@ -2455,13 +2441,49 @@ if (!isSignedIn) {
           />
         </section>
 
-        <section aria-label="Agent quick actions" className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-          <button type="button" onClick={openAddProperty} className="rounded-xl bg-[#facc15] px-3 py-3 text-left text-xs font-bold text-slate-950 transition hover:bg-[#eab308]">+ Add property</button>
-          <Link href="/dashboard/agent/leads" className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs font-bold text-slate-800 transition hover:border-[#facc15] hover:shadow-sm">Lead pipeline →</Link>
-          <Link href="/dashboard/agent/move-in" className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs font-bold text-slate-800 transition hover:border-[#facc15] hover:shadow-sm">Move-in →</Link>
-          <Link href="/dashboard/agent/land-vaults" className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs font-bold text-slate-800 transition hover:border-[#facc15] hover:shadow-sm">LandVault →</Link>
-          <Link href="/agent/passport" className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs font-bold text-slate-800 transition hover:border-[#facc15] hover:shadow-sm">Agent ID →</Link>
-          <a href="#payouts" className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs font-bold text-slate-800 transition hover:border-[#facc15] hover:shadow-sm">Earnings →</a>
+        <section aria-label="Agent workspace modules" className="agent-module-launcher mt-4">
+          <div className="agent-module-launcher__heading">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9a7600]">Workspace</p>
+              <h2 className="mt-1 text-base font-bold text-slate-900">Your tools</h2>
+            </div>
+            <span className="text-xs font-medium text-slate-400">Choose a workspace</span>
+          </div>
+          <div className="agent-module-launcher__grid">
+            <button type="button" onClick={openAddProperty} className="agent-module-tile agent-module-tile--featured">
+              <span className="agent-module-tile__icon"><PlusCircle size={22} /></span><span className="agent-module-tile__label">Add property</span>
+            </button>
+            <Link href="/dashboard/agent#property-network" className="agent-module-tile">
+              <span className="agent-module-tile__icon"><Building2 size={22} /></span><span className="agent-module-tile__label">Properties</span>
+            </Link>
+            <Link href="/dashboard/agent/leads" className="agent-module-tile">
+              <span className="agent-module-tile__icon"><UsersRound size={22} /></span><span className="agent-module-tile__label">Leads</span>
+            </Link>
+            <Link href="/dashboard/agent#inspections" className="agent-module-tile">
+              <span className="agent-module-tile__icon"><ClipboardCheck size={22} /></span><span className="agent-module-tile__label">Inspections</span>
+            </Link>
+            <Link href="/dashboard/agent#referrals" className="agent-module-tile">
+              <span className="agent-module-tile__icon"><UserPlus size={22} /></span><span className="agent-module-tile__label">Invite agents</span>
+            </Link>
+            <Link href="/dashboard/agent#payouts" className="agent-module-tile">
+              <span className="agent-module-tile__icon"><Wallet size={22} /></span><span className="agent-module-tile__label">Earnings</span>
+            </Link>
+            <Link href="/dashboard/agent/land-vaults" className="agent-module-tile">
+              <span className="agent-module-tile__icon"><ShieldCheck size={22} /></span><span className="agent-module-tile__label">LandVaultX</span>
+            </Link>
+            <Link href="/dashboard/agent/move-in" className="agent-module-tile">
+              <span className="agent-module-tile__icon"><KeyRound size={22} /></span><span className="agent-module-tile__label">Move-in</span>
+            </Link>
+            <Link href="/agent/passport" className="agent-module-tile">
+              <span className="agent-module-tile__icon"><UserRound size={22} /></span><span className="agent-module-tile__label">Agent ID</span>
+            </Link>
+            <Link href="/dashboard/agent/aero" className="agent-module-tile">
+              <span className="agent-module-tile__icon"><Plane size={22} /></span><span className="agent-module-tile__label">Aero operations</span>
+            </Link>
+            <Link href="/dashboard/agent/move-in" className="agent-module-tile">
+              <span className="agent-module-tile__icon"><MapPinned size={22} /></span><span className="agent-module-tile__label">Handover</span>
+            </Link>
+          </div>
         </section>
 
         <section
