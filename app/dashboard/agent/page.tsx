@@ -1,5 +1,7 @@
 "use client";
 
+import "./agent-workspace.css";
+
 import { AgentClearanceStatusCard } from "@/components/agent/AgentClearanceStatusCard";
 import { AgentVerificationIdCard } from "@/components/agent/AgentVerificationIdCard";
 import { AgentNinKycPrompt } from "@/components/agent/AgentNinKycPrompt";
@@ -2398,6 +2400,21 @@ if (!isSignedIn) {
             ))}
           </nav>
         </header>
+
+        <div className="agent-mobile-quick-actions" aria-label="Agent quick actions">
+          <button type="button" onClick={openAddProperty}>
+            <span aria-hidden="true">＋</span>
+            <span>Add property</span>
+          </button>
+          <button type="button" onClick={openCreateOwner}>
+            <span aria-hidden="true">＋</span>
+            <span>Add owner</span>
+          </button>
+          <Link href="/dashboard/agent/leads">
+            <span aria-hidden="true">↗</span>
+            <span>Find leads</span>
+          </Link>
+        </div>
 
         {error && (
           <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
