@@ -1,232 +1,590 @@
-/* Aviritech Agent Workspace — presentation-only redesign.
-   Existing React state, API calls, routes and business actions remain untouched. */
+.agent-workspace-shell {
+  min-width: 0;
+  color: #17191c;
+}
+
+.agent-mobile-navigation {
+  display: none;
+}
+
 .agent-dashboard {
-  --agent-ink: #111111;
-  --agent-muted: #667085;
-  --agent-line: #e8e8e5;
-  --agent-yellow: #facc15;
-  background: #f5f5f2 !important;
-  color: var(--agent-ink);
-  padding-bottom: max(28px, env(safe-area-inset-bottom));
+  min-height: 100dvh;
+  background: #f7f8f5;
+  color: #17191c;
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
 }
-.agent-dashboard > .mx-auto {
-  max-width: 1440px;
-  padding-top: 24px;
-  padding-bottom: 44px;
-}
-.agent-dashboard > .mx-auto > header:first-of-type {
-  border: 1px solid #272727 !important;
-  border-radius: 22px !important;
-  background: linear-gradient(118deg,#101010 0%,#1d1d1b 70%,#282515 100%) !important;
-  box-shadow: 0 16px 40px rgba(17,17,17,.13) !important;
-}
-.agent-dashboard > .mx-auto > header:first-of-type > div:first-child {
-  min-height: 116px;
-  padding: 24px 28px;
-}
-.agent-dashboard > .mx-auto > header:first-of-type h1 {
-  font-size: clamp(25px,3vw,34px);
-  font-weight: 750;
-  letter-spacing: -.045em;
-}
-.agent-dashboard > .mx-auto > header:first-of-type nav {
-  min-height: 48px;
-  padding: 7px 16px;
+
+.agent-dashboard .dashboard-section-navigation {
   scrollbar-width: none;
 }
-.agent-dashboard > .mx-auto > header:first-of-type nav::-webkit-scrollbar { display:none; }
-.agent-dashboard > .mx-auto > header:first-of-type nav a {
-  border: 1px solid transparent;
-  padding: 9px 13px;
-  border-radius: 9px;
-  font-size: 12px;
+
+.agent-dashboard .dashboard-section-navigation::-webkit-scrollbar {
+  display: none;
 }
-.agent-dashboard > .mx-auto > header:first-of-type nav a:hover {
-  border-color: rgba(250,204,21,.35);
-  background: rgba(250,204,21,.12);
-  color: #facc15;
+
+.agent-dashboard #overview,
+.agent-dashboard #property-network,
+.agent-dashboard #referrals,
+.agent-dashboard #payouts,
+.agent-dashboard #account,
+.agent-dashboard #landvault,
+.agent-dashboard #inspections {
+  scroll-margin-top: 1rem;
 }
-.agent-dashboard #overview {
-  display: grid;
-  grid-template-columns: repeat(5,minmax(0,1fr));
-  gap: 12px;
-}
+
 .agent-dashboard #overview > div {
-  min-width: 0;
-  border: 1px solid var(--agent-line);
-  border-radius: 16px;
-  background: #fff;
-  padding: 17px 18px;
-  box-shadow: 0 3px 12px rgba(20,20,20,.035);
+  border-radius: 1.2rem;
+  box-shadow: 0 5px 18px rgb(18 26 38 / 4%);
 }
-.agent-dashboard #overview > div p:first-child {
-  font-size: 11px;
-  line-height: 1.4;
-  font-weight: 650;
-  color: #737373;
-}
-.agent-dashboard #overview > div p:nth-child(2) {
-  margin-top: 9px;
-  font-size: 29px;
-  line-height: 1;
-  font-weight: 780;
-  letter-spacing: -.05em;
-  color: #111;
-}
-.agent-dashboard #overview > div p:last-child {
-  margin-top: 8px;
-  font-size: 10px;
-  color: #8a8a86;
-}
-.agent-dashboard [aria-label="Agent quick actions"] {
-  gap: 10px;
-  margin-top: 15px;
-}
-.agent-dashboard [aria-label="Agent quick actions"] > * {
-  min-height: 54px;
-  display: flex;
-  align-items: center;
-  border-radius: 13px;
-  padding: 12px 15px;
-  font-size: 12px;
-  line-height: 1.4;
-  box-shadow: 0 2px 8px rgba(0,0,0,.035);
-  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-}
-.agent-dashboard [aria-label="Agent quick actions"] > *:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 7px 18px rgba(0,0,0,.08);
-}
-.agent-dashboard [aria-label="Agent quick actions"] > button:first-child {
-  background: #facc15;
-  color: #111;
-}
-.agent-dashboard > .mx-auto > section:not(#overview):not([aria-label="Agent quick actions"]) {
-  border-color: var(--agent-line) !important;
-  border-radius: 18px !important;
-  background: #fff !important;
-  box-shadow: 0 3px 14px rgba(20,20,20,.035) !important;
-}
-.agent-dashboard > .mx-auto > section h2 {
-  letter-spacing: -.025em;
-}
-.agent-dashboard > .mx-auto > section h3 {
-  letter-spacing: -.015em;
-}
-.agent-dashboard > .mx-auto > section .rounded-xl,
-.agent-dashboard > .mx-auto > section .rounded-2xl {
-  scroll-margin-top: 90px;
-}
+
 .agent-dashboard input,
 .agent-dashboard select,
 .agent-dashboard textarea {
-  min-height: 42px;
-  border-radius: 10px;
+  min-height: 46px;
+  border-radius: 0.8rem;
 }
+
 .agent-dashboard button,
 .agent-dashboard a {
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
-.agent-dashboard :is(button,a):focus-visible {
-  outline: 3px solid rgba(202,162,0,.5);
-  outline-offset: 2px;
-}
-:root[data-theme="dark"] .agent-dashboard {
-  background: #080808 !important;
-  color: #f5f5f5;
-}
-:root[data-theme="dark"] .agent-dashboard #overview > div {
-  background: #141414 !important;
-  border-color: #303030 !important;
-}
-:root[data-theme="dark"] .agent-dashboard #overview > div p:nth-child(2) {
-  color: #fff !important;
-}
-:root[data-theme="dark"] .agent-dashboard > .mx-auto > section:not(#overview):not([aria-label="Agent quick actions"]) {
-  background: #121212 !important;
-  border-color: #303030 !important;
-}
-:root[data-theme="dark"] .agent-dashboard [aria-label="Agent quick actions"] > a {
-  background: #151515 !important;
-  color: #f5f5f5 !important;
-  border-color: #343434 !important;
-}
-@media (max-width: 900px) {
-  .agent-dashboard #overview { grid-template-columns: repeat(3,minmax(0,1fr)); }
-}
-@media (max-width: 640px) {
-  .agent-dashboard > .mx-auto {
-    padding: 12px 12px calc(28px + env(safe-area-inset-bottom));
+
+@media (max-width: 767px) {
+  .agent-dashboard {
+    padding-bottom: calc(6.25rem + env(safe-area-inset-bottom));
   }
-  .agent-dashboard > .mx-auto > header:first-of-type {
-    margin-bottom: 14px;
-    border-radius: 17px !important;
+
+  .agent-dashboard .dashboard-section-navigation {
+    display: none;
   }
-  .agent-dashboard > .mx-auto > header:first-of-type > div:first-child {
-    min-height: auto;
-    gap: 14px;
-    padding: 18px 16px;
+
+  .agent-dashboard > div:not([role="dialog"]) {
+    padding-inline: 1rem;
   }
-  .agent-dashboard > .mx-auto > header:first-of-type h1 {
-    margin-top: 10px;
-    font-size: 25px;
+
+  .agent-dashboard #overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
   }
-  .agent-dashboard > .mx-auto > header:first-of-type p {
-    font-size: 12px;
+
+  .agent-dashboard #overview > div {
+    min-width: 0;
+    padding: 0.95rem;
+    border-radius: 1.1rem;
   }
-  .agent-dashboard > .mx-auto > header:first-of-type > div:first-child > div:last-child {
-    width: 100%;
+
+  .agent-dashboard #overview > div p:nth-child(2) {
+    font-size: 1.65rem;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
   }
-  .agent-dashboard > .mx-auto > header:first-of-type > div:first-child > div:last-child button {
-    flex: 1;
-    justify-content: center;
+
+  .agent-dashboard #overview > div p:first-child {
+    min-height: 2rem;
+    font-size: 0.68rem;
+    line-height: 1.25;
+  }
+
+  .agent-dashboard section {
+    min-width: 0;
+  }
+
+  .agent-dashboard section.rounded-2xl,
+  .agent-dashboard section > .rounded-2xl {
+    border-radius: 1.2rem;
+  }
+
+  .agent-dashboard .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .agent-dashboard button,
+  .agent-dashboard a[class*="rounded"] {
     min-height: 42px;
   }
-  .agent-dashboard > .mx-auto > header:first-of-type nav {
-    gap: 5px;
-    padding: 8px 10px;
-    scroll-snap-type: x mandatory;
+
+  .agent-mobile-navigation {
+    position: fixed;
+    z-index: 80;
+    inset-inline: 0;
+    bottom: 0;
+    display: block;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid rgb(17 24 39 / 9%);
+    background: rgb(255 255 255 / 96%);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 -8px 28px rgb(17 24 39 / 7%);
   }
-  .agent-dashboard > .mx-auto > header:first-of-type nav a {
-    flex: 0 0 auto;
-    scroll-snap-align: start;
-    padding: 9px 11px;
-    font-size: 11px;
+
+  .agent-mobile-navigation__bar {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+    max-width: 34rem;
+    min-height: 4.15rem;
+    margin-inline: auto;
+    padding: 0.35rem 0.45rem 0.25rem;
   }
+
+  .agent-mobile-navigation__item {
+    display: flex;
+    min-width: 0;
+    min-height: 3.5rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    border: 0;
+    border-radius: 0.9rem;
+    background: transparent;
+    color: #7a8189;
+    font: inherit;
+    font-size: 0.64rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .agent-mobile-navigation__item.is-active {
+    color: #17191c;
+  }
+
+  .agent-mobile-navigation__item.is-active svg {
+    color: #b58b00;
+  }
+
+  .agent-mobile-navigation__menu {
+    position: absolute;
+    right: 0.75rem;
+    bottom: calc(100% + 0.65rem);
+    display: grid;
+    width: min(19rem, calc(100vw - 1.5rem));
+    max-height: min(70dvh, 32rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: 0.2rem;
+    padding: 0.55rem;
+    border: 1px solid rgb(17 24 39 / 9%);
+    border-radius: 1.15rem;
+    background: #fff;
+    box-shadow: 0 18px 55px rgb(17 24 39 / 17%);
+  }
+
+  .agent-mobile-navigation__menu a {
+    display: flex;
+    min-height: 2.9rem;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: 0.75rem;
+    color: #252a30;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .agent-mobile-navigation__menu a:active,
+  .agent-mobile-navigation__menu a:hover {
+    background: #fff8d9;
+  }
+}
+
+@media (min-width: 768px) {
+  .agent-mobile-navigation {
+    display: none;
+  }
+}
+
+.agent-mobile-quick-actions {
+  display: none;
+}
+
+.agent-workspace-shell main {
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .agent-mobile-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin: 0 1rem 1rem;
+  }
+
+  .agent-mobile-quick-actions button,
+  .agent-mobile-quick-actions a {
+    display: flex;
+    min-width: 0;
+    min-height: 3.2rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.55rem 0.35rem;
+    border: 1px solid rgb(17 24 39 / 9%);
+    border-radius: 0.9rem;
+    background: #fff;
+    color: #252a30;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: 0 3px 12px rgb(17 24 39 / 3%);
+  }
+
+  .agent-mobile-quick-actions button:first-child {
+    border-color: #f2d45d;
+    background: #fff8d9;
+  }
+
+  .agent-mobile-quick-actions button > span:first-child,
+  .agent-mobile-quick-actions a > span:first-child {
+    color: #9a7600;
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .agent-dashboard header.mb-5 {
+    margin: 0 1rem 0.85rem;
+    overflow: hidden;
+    border: 1px solid rgb(17 24 39 / 7%);
+    border-radius: 1.35rem;
+    box-shadow: 0 8px 28px rgb(17 24 39 / 5%);
+  }
+
+  .agent-dashboard header.mb-5 > div:first-child {
+    padding: 1.1rem 1rem;
+  }
+
+  .agent-dashboard header.mb-5 h1 {
+    margin-top: 0.75rem;
+    font-size: clamp(1.55rem, 7vw, 2rem);
+    font-weight: 750;
+    letter-spacing: -0.055em;
+    line-height: 1.05;
+  }
+
+  .agent-dashboard header.mb-5 p {
+    line-height: 1.45;
+  }
+}
+
+@media (max-width: 767px) {
+  .agent-workspace-shell main:not(.agent-dashboard) {
+    min-height: 100dvh;
+    padding-bottom: calc(6.25rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 767px) {
+  .agent-workspace-shell main:not(.agent-dashboard) {
+    overflow-x: clip;
+  }
+
+  .agent-workspace-shell main:not(.agent-dashboard) input,
+  .agent-workspace-shell main:not(.agent-dashboard) select,
+  .agent-workspace-shell main:not(.agent-dashboard) textarea {
+    width: 100%;
+    max-width: 100%;
+    min-height: 46px;
+    border-radius: 0.8rem;
+  }
+
+  .agent-workspace-shell main:not(.agent-dashboard) .overflow-x-auto {
+    max-width: 100%;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .agent-workspace-shell main:not(.agent-dashboard) button,
+  .agent-workspace-shell main:not(.agent-dashboard) a[class*="rounded"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .agent-workspace-shell main:not(.agent-dashboard) section,
+  .agent-workspace-shell main:not(.agent-dashboard) article {
+    min-width: 0;
+  }
+}
+
+/* Honour the PropTech dark theme without changing the light-mode brand palette. */
+.dark .agent-dashboard {
+  background: #0d1014;
+  color: #f4f5f6;
+}
+
+.dark .agent-dashboard header.mb-5,
+.dark .agent-dashboard #overview > div,
+.dark .agent-dashboard section.rounded-2xl,
+.dark .agent-dashboard footer.dashboard-shell-footer {
+  border-color: #2b3038;
+  background-color: #171b21;
+  color: #f4f5f6;
+}
+
+.dark .agent-dashboard .dashboard-section-navigation {
+  border-color: #2b3038;
+  background-color: #171b21;
+}
+
+.dark .agent-dashboard .dashboard-section-navigation a {
+  color: #c3c8d0;
+}
+
+.dark .agent-dashboard .dashboard-section-navigation a:hover {
+  background-color: #252b33;
+  color: #fff;
+}
+
+.dark .agent-mobile-navigation {
+  border-color: #2b3038;
+  background: rgb(19 23 29 / 96%);
+}
+
+.dark .agent-mobile-navigation__item {
+  color: #aeb5bf;
+}
+
+.dark .agent-mobile-navigation__item.is-active {
+  color: #fff;
+}
+
+.dark .agent-mobile-navigation__menu {
+  border-color: #343b46;
+  background: #171b21;
+}
+
+.dark .agent-mobile-navigation__menu a {
+  color: #f0f2f4;
+}
+
+.dark .agent-mobile-navigation__menu a:active,
+.dark .agent-mobile-navigation__menu a:hover {
+  background: #302a14;
+}
+
+.dark .agent-mobile-quick-actions button,
+.dark .agent-mobile-quick-actions a {
+  border-color: #343b46;
+  background: #171b21;
+  color: #f0f2f4;
+}
+
+.dark .agent-mobile-quick-actions button:first-child {
+  border-color: #806600;
+  background: #302a14;
+}
+
+
+/* Agent dashboard visual refinement: clearer hierarchy, calmer density, consistent surfaces. */
+.agent-dashboard {
+  --agent-ink: #17191c;
+  --agent-muted: #737b84;
+  --agent-line: #e8e9e5;
+  --agent-surface: #ffffff;
+  --agent-accent: #facc15;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.agent-dashboard > section,
+.agent-dashboard > header,
+.agent-dashboard > nav {
+  min-width: 0;
+}
+
+.agent-dashboard section[id],
+.agent-dashboard [id="inspections"] {
+  scroll-margin-top: 1.25rem;
+}
+
+.agent-dashboard section.rounded-2xl,
+.agent-dashboard section > .rounded-2xl,
+.agent-dashboard section > div.rounded-2xl,
+.agent-dashboard #payouts,
+.agent-dashboard #referrals,
+.agent-dashboard #landvault,
+.agent-dashboard #property-network > div {
+  border-color: var(--agent-line);
+  box-shadow: 0 4px 18px rgb(20 28 36 / 3%);
+}
+
+.agent-dashboard h1,
+.agent-dashboard h2,
+.agent-dashboard h3 {
+  letter-spacing: -0.025em;
+}
+
+.agent-dashboard h2 {
+  line-height: 1.25;
+}
+
+.agent-dashboard p {
+  overflow-wrap: anywhere;
+}
+
+.agent-dashboard button,
+.agent-dashboard a {
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.agent-dashboard button:focus-visible,
+.agent-dashboard a:focus-visible,
+.agent-mobile-navigation button:focus-visible,
+.agent-mobile-navigation a:focus-visible {
+  outline: 3px solid rgb(250 204 21 / 65%);
+  outline-offset: 2px;
+}
+
+.agent-dashboard input,
+.agent-dashboard select,
+.agent-dashboard textarea {
+  border-color: #dfe2e5;
+  background-color: #fff;
+  color: #17191c;
+}
+
+.agent-dashboard input:focus,
+.agent-dashboard select:focus,
+.agent-dashboard textarea:focus {
+  border-color: #d5aa00;
+  outline: 3px solid rgb(250 204 21 / 18%);
+}
+
+@media (max-width: 767px) {
+  .agent-dashboard {
+    padding-top: 0.35rem;
+  }
+
+  .agent-dashboard header.mb-5 {
+    margin-inline: 0.75rem;
+    border-radius: 1.1rem;
+  }
+
+  .agent-dashboard header.mb-5 > div:first-child {
+    gap: 0.8rem;
+  }
+
+  .agent-dashboard header.mb-5 h1 {
+    font-size: clamp(1.45rem, 6.5vw, 1.85rem);
+  }
+
   .agent-dashboard #overview {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 8px;
+    gap: 0.6rem;
+    padding-inline: 0.75rem;
   }
+
   .agent-dashboard #overview > div {
-    border-radius: 13px;
-    padding: 13px 12px;
+    padding: 0.8rem;
+    border: 1px solid var(--agent-line);
+    background: var(--agent-surface);
+    box-shadow: 0 3px 12px rgb(20 28 36 / 3%);
   }
+
   .agent-dashboard #overview > div p:nth-child(2) {
-    font-size: 25px;
+    font-size: clamp(1.35rem, 6vw, 1.7rem);
   }
-  .agent-dashboard [aria-label="Agent quick actions"] {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 8px;
-    margin-top: 11px;
+
+  .agent-dashboard > section:not(#overview) {
+    margin-top: 0.85rem;
+    margin-inline: 0.75rem;
+    width: auto;
   }
-  .agent-dashboard [aria-label="Agent quick actions"] > * {
-    min-height: 49px;
-    border-radius: 11px;
-    padding: 10px 11px;
-    font-size: 11px;
+
+  .agent-dashboard #referrals,
+  .agent-dashboard #payouts,
+  .agent-dashboard #landvault,
+  .agent-dashboard #property-network > div,
+  .agent-dashboard section > .rounded-2xl {
+    padding: 1rem;
+    border-radius: 1.05rem;
   }
-  .agent-dashboard > .mx-auto > section:not(#overview):not([aria-label="Agent quick actions"]) {
-    margin-top: 14px;
-    padding: 15px !important;
-    border-radius: 15px !important;
+
+  .agent-dashboard #property-network {
+    gap: 0.85rem;
   }
-  .agent-dashboard > .mx-auto > section h2 {
-    font-size: 17px;
+
+  .agent-dashboard #property-network > div {
+    min-width: 0;
   }
-  .agent-dashboard > .mx-auto > section p {
+
+  .agent-dashboard #landvault {
+    margin-top: 0.9rem;
+  }
+
+  .agent-dashboard #landvault + section {
+    margin-top: 0.9rem;
+  }
+
+  .agent-dashboard section h2 {
+    font-size: 1rem;
+  }
+
+  .agent-dashboard section p {
+    line-height: 1.45;
+  }
+
+  .agent-dashboard .grid {
+    min-width: 0;
+  }
+
+  .agent-dashboard .overflow-x-auto {
+    border-radius: 0.75rem;
+  }
+
+  .agent-dashboard button,
+  .agent-dashboard a[class*="rounded"] {
+    max-width: 100%;
     overflow-wrap: anywhere;
   }
 }
+
+.dark .agent-dashboard {
+  --agent-ink: #f4f5f6;
+  --agent-muted: #a5adb7;
+  --agent-line: #2b3038;
+  --agent-surface: #171b21;
+}
+
+.dark .agent-dashboard section.rounded-2xl,
+.dark .agent-dashboard section > .rounded-2xl,
+.dark .agent-dashboard section > div.rounded-2xl,
+.dark .agent-dashboard #payouts,
+.dark .agent-dashboard #referrals,
+.dark .agent-dashboard #landvault,
+.dark .agent-dashboard #property-network > div {
+  border-color: var(--agent-line);
+  background-color: var(--agent-surface);
+  color: #f4f5f6;
+  box-shadow: 0 4px 18px rgb(0 0 0 / 16%);
+}
+
+.dark .agent-dashboard input,
+.dark .agent-dashboard select,
+.dark .agent-dashboard textarea {
+  border-color: #3a424d;
+  background-color: #101419;
+  color: #f4f5f6;
+}
+
+.dark .agent-dashboard input::placeholder,
+.dark .agent-dashboard textarea::placeholder {
+  color: #87919d;
+}
+
+.dark .agent-dashboard input:focus,
+.dark .agent-dashboard select:focus,
+.dark .agent-dashboard textarea:focus {
+  border-color: #d5aa00;
+  outline-color: rgb(250 204 21 / 20%);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .agent-dashboard * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+  .agent-dashboard *,
+  .agent-mobile-navigation * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
