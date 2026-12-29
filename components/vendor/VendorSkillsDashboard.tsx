@@ -1,0 +1,90 @@
+"use client";
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "@clerk/nextjs";
+import { apiFetch } from "@/lib/api";
+import { ArrowLeft, BriefcaseBusiness, Users, Wallet, Wrench } from "lucide-react";
+
+type Envelope<T> = { success: boolean; data: T };
+type Category = { id: string; name: string; kind: string };
+type Service = { id: string; title: string; description?: string | null; basePrice?: string | number | null; status: string; category?: { name?: string } | null };
+const money = (value: string | number) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(Number(value) || 0);
+
+export default function VendorSkillsDashboard() {
+  const { getToken } = useAuth();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
+  const [requests, setRequests] = useState<any[]>([]);
+  const [jobs, setJobs] = useState<any[]>([]);
+  const [workers, setWorkers] = useState<any[]>([]);
+  const [payments, setPayments] = useState<any[]>([]);
+  const [form, setForm] = useState({ categoryId: "", title: "", description: "", basePrice: "", serviceAreas: "" });
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const load = useCallback(async () => {
+    setLoading(true); setError("");
+    try {
+      const [requestResult, jobResult, workerResult, paymentResult, categoryResult, serviceResult] = await Promise.all([
+        apiFetch<Envelope<any[]>>("/api/v1/vendor-maintenance/requests", getToken),
+        apiFetch<Envelope<any[]>>("/api/v1/vendor-maintenance/jobs", getToken),
+        apiFetch<Envelope<any[]>>("/api/v1/vendor-maintenance/workers", getToken),
+        apiFetch<Envelope<any[]>>("/api/v1/vendor-maintenance/worker-payments", getToken),
+        apiFetch<Envelope<Category[]>>("/api/v1/marketplace/categories", getToken),
+        apiFetch<Envelope<Service[]>>("/api/v1/marketplace/vendors/me/services", getToken),
+      ]);
+      setRequests(requestResult.data || []); setJobs(jobResult.data || []); setWorkers(workerResult.data || []);
+      setPayments(paymentResult.data || []); setServices(serviceResult.data || []);
+      const eligible = (categoryResult.data || []).filter(item => ["HOME_SERVICE", "SMART_HOME", "DELIVERY"].includes(item.kind));
+      setCategories(eligible);
+      setForm(current => ({ ...current, categoryId: current.categoryId || eligible[0]?.id || "" }));
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to load the service workspace."); }
+    finally { setLoading(false); }
+  }, [getToken]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  async function act(key: string, path: string, method: string, body?: unknown, successMessage = "Saved successfully.") {
+    setSaving(key); setError(""); setNotice("");
+    try {
+      await apiFetch(path, getToken, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+      setNotice(successMessage); await load();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "The action could not be completed."); }
+    finally { setSaving(""); }
+  }
+
+  const activeWorkers = workers.filter(worker => worker.technicianProfile?.isActive);
+  return <main className="min-h-screen bg-[#F7F7F5] pb-10 text-slate-950">
+    <header className="border-b border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+      <div className="flex items-center gap-3"><Link href="/dashboard/vendor" className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200"><ArrowLeft size={18}/></Link><div><p className="text-xs font-bold uppercase tracking-[.18em] text-yellow-700">Aviritech Vendor Workspace</p><h1 className="text-xl font-black sm:text-2xl">Services & Skills</h1></div></div>
+      <Link href="/dashboard/vendor/marketplace" className="rounded-xl bg-[#FACC15] px-4 py-3 text-sm font-black text-black">Merchant Store</Link>
+    </div></header>
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+      <section className="rounded-3xl bg-[#111] p-6 text-white sm:p-8"><p className="text-xs font-bold uppercase tracking-[.2em] text-[#FACC15]">Your service business</p><h2 className="mt-2 text-3xl font-black sm:text-4xl">Find work. Build your team. Get jobs done.</h2><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Publish your services, accept property maintenance requests, manage workers and track job payments.</p></section>
+      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{[{label:"New requests",value:requests.length,Icon:BriefcaseBusiness},{label:"Accepted jobs",value:jobs.length,Icon:Wrench},{label:"Active workers",value:activeWorkers.length,Icon:Users},{label:"Wage records",value:payments.length,Icon:Wallet}].map(({label,value,Icon})=><div key={label} className="rounded-2xl border border-slate-200 bg-white p-5"><div className="flex justify-between text-sm text-slate-500">{label}<Icon size={19}/></div><p className="mt-3 text-3xl font-black">{value}</p></div>)}</section>
+      {error && <p role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{error}</p>}
+      {notice && <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</p>}
+      {loading ? <div className="rounded-2xl bg-white p-10 text-center text-sm text-slate-500">Loading your service workspace…</div> : <>
+        <section className="grid gap-6 xl:grid-cols-2">
+          <form onSubmit={event => { event.preventDefault(); void act("create", "/api/v1/marketplace/vendors/me/services", "POST", { categoryId: form.categoryId, title: form.title.trim(), description: form.description, basePrice: form.basePrice ? Number(form.basePrice) : null, serviceAreas: form.serviceAreas.split(",").map(value => value.trim()).filter(Boolean), status: "DRAFT" }, "Your service listing has been saved as a draft."); setForm(value => ({ ...value, title: "", description: "", basePrice: "", serviceAreas: "" })); }} className="rounded-2xl border border-slate-200 bg-white p-5">
+            <h2 className="text-lg font-black">List a service or skill</h2><p className="mt-1 text-xs text-slate-500">Offer a trade, repair or property service to customers.</p>
+            <label className="mt-4 block text-xs font-semibold">Service category<select required value={form.categoryId} onChange={event => setForm(value => ({ ...value, categoryId: event.target.value }))} className="mt-1 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"><option value="">Choose category</option>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+            <label className="mt-3 block text-xs font-semibold">Service name<input required minLength={2} maxLength={160} value={form.title} onChange={event => setForm(value => ({ ...value, title: event.target.value }))} placeholder="e.g. Home electrical repairs" className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm"/></label>
+            <label className="mt-3 block text-xs font-semibold">What do you offer?<textarea rows={3} maxLength={5000} value={form.description} onChange={event => setForm(value => ({ ...value, description: event.target.value }))} className="mt-1 w-full rounded-lg border border-slate-200 p-3 text-sm"/></label>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2"><label className="block text-xs font-semibold">Starting price (₦, optional)<input type="number" min="0.01" step="0.01" value={form.basePrice} onChange={event => setForm(value => ({ ...value, basePrice: event.target.value }))} className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm"/></label><label className="block text-xs font-semibold">Areas you cover<input value={form.serviceAreas} onChange={event => setForm(value => ({ ...value, serviceAreas: event.target.value }))} placeholder="Ibadan, Ikeja, Lekki" className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm"/></label></div>
+            <button disabled={!categories.length || !form.categoryId || !form.title.trim() || saving === "create"} className="mt-4 rounded-xl bg-[#FACC15] px-4 py-3 text-sm font-black text-black disabled:opacity-40">{saving === "create" ? "Saving…" : "Save service listing"}</button>
+            {!categories.length && <p className="mt-3 text-xs text-amber-700">No active service categories are configured. An administrator needs to add service categories before listings can be created.</p>}
+          </form>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="text-lg font-black">Your service listings</h2><p className="mt-1 text-xs text-slate-500">Manage the services and skills customers can find.</p><div className="mt-4 space-y-3">{services.length === 0 ? <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Your service listings will appear here.</p> : services.map(service => <article key={service.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 p-3"><div><p className="text-sm font-bold">{service.title}</p><p className="mt-1 text-xs text-slate-500">{service.category?.name || "Service"} · {service.basePrice ? money(service.basePrice) : "Price by quote"}</p><p className="mt-1 text-[10px] font-bold text-slate-500">{service.status}</p></div><div className="flex gap-2"><button type="button" disabled={!!saving} onClick={() => void act("status-" + service.id, "/api/v1/marketplace/vendors/me/services/" + service.id, "PATCH", { status: service.status === "ACTIVE" ? "DRAFT" : "ACTIVE" }, "Service listing status updated.")} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold">{service.status === "ACTIVE" ? "Pause" : "Publish"}</button><button type="button" disabled={!!saving} onClick={() => void act("archive-" + service.id, "/api/v1/marketplace/vendors/me/services/" + service.id, "PATCH", { status: "ARCHIVED" }, "Service listing archived.")} className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700">Archive</button></div></article>)}</div></div>
+        </section>
+        <section className="grid gap-6 xl:grid-cols-2">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="text-lg font-black">New maintenance requests</h2><div className="mt-4 space-y-3">{requests.length === 0 ? <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">No new requests at the moment.</p> : requests.map(request => <article key={request.id} className="rounded-xl border border-slate-200 p-4"><div className="flex justify-between gap-3"><h3 className="font-bold">{request.title}</h3><span className="text-xs font-bold text-amber-700">{request.priority}</span></div><p className="mt-2 text-sm text-slate-600">{request.description || "No extra details provided."}</p><button type="button" disabled={!!saving} onClick={() => void act(request.id, "/api/v1/vendor-maintenance/requests/" + request.id + "/accept", "POST", undefined, "Request accepted.")} className="mt-4 rounded-xl bg-[#FACC15] px-4 py-2.5 text-sm font-black text-black">Accept this job</button></article>)}</div></div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="text-lg font-black">Manage your workers</h2><div className="mt-4 space-y-3">{workers.length === 0 ? <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">No active team members found.</p> : workers.map(worker => <div key={worker.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 p-3"><div><p className="text-sm font-bold">{[worker.firstName, worker.lastName].filter(Boolean).join(" ") || "Team member"}</p><p className="text-xs text-slate-500">{worker.phoneNumber || worker.email || "No contact details"}</p></div><span className="text-xs font-semibold text-slate-500">{worker.technicianProfile?.isActive ? "Active worker" : "Not assigned"}</span></div>)}</div></div>
+        </section>
+        <section className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="text-lg font-black">Accepted jobs & worker payments</h2><p className="mt-1 text-xs text-slate-500">{jobs.length} accepted job(s) · {payments.length} wage record(s). Detailed assignment and payment controls remain available in the maintenance workflow.</p></section>
+      </>}
+    </div>
+  </main>;
+}
