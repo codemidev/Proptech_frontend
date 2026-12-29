@@ -18,6 +18,8 @@ export default function VendorSkillsDashboard() {
   const [services, setServices] = useState<Service[]>([]);
   const [requests, setRequests] = useState<any[]>([]);
   const [jobs, setJobs] = useState<any[]>([]);
+  const [serviceJobs, setServiceJobs] = useState<any[]>([]);
+  const [completionFiles, setCompletionFiles] = useState<Record<string, File[]>>({});
   const [workers, setWorkers] = useState<any[]>([]);
   const [payments, setPayments] = useState<any[]>([]);
   const [form, setForm] = useState({ categoryId: "", title: "", description: "", basePrice: "", serviceAreas: "" });
@@ -29,7 +31,7 @@ export default function VendorSkillsDashboard() {
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
-      const [vendorResult, requestResult, jobResult, workerResult, paymentResult, categoryResult, serviceResult] = await Promise.all([
+      const [vendorResult, requestResult, jobResult, workerResult, paymentResult, categoryResult, serviceResult, serviceJobResult] = await Promise.all([
         apiFetch<Envelope<VendorProfile>>("/api/v1/marketplace/vendors/me", getToken),
         apiFetch<Envelope<any[]>>("/api/v1/vendor-maintenance/requests", getToken),
         apiFetch<Envelope<any[]>>("/api/v1/vendor-maintenance/jobs", getToken),
@@ -37,10 +39,11 @@ export default function VendorSkillsDashboard() {
         apiFetch<Envelope<any[]>>("/api/v1/vendor-maintenance/worker-payments", getToken),
         apiFetch<Envelope<Category[]>>("/api/v1/marketplace/categories", getToken),
         apiFetch<Envelope<Service[]>>("/api/v1/marketplace/vendors/me/services", getToken),
+        apiFetch<Envelope<any[]>>("/api/v1/marketplace/vendors/me/service-jobs", getToken),
       ]);
       setVendorProfile(vendorResult.data || null);
       setRequests(requestResult.data || []); setJobs(jobResult.data || []); setWorkers(workerResult.data || []);
-      setPayments(paymentResult.data || []); setServices(serviceResult.data || []);
+      setPayments(paymentResult.data || []); setServices(serviceResult.data || []); setServiceJobs(serviceJobResult.data || []);
       const eligible = (categoryResult.data || []).filter(item => ["HOME_SERVICE", "SMART_HOME", "DELIVERY"].includes(item.kind));
       setCategories(eligible);
       setForm(current => ({ ...current, categoryId: current.categoryId || eligible[0]?.id || "" }));
@@ -59,6 +62,24 @@ export default function VendorSkillsDashboard() {
     finally { setSaving(""); }
   }
 
+  async function updatePaidServiceJob(jobId: string, status: "IN_PROGRESS" | "COMPLETED") {
+    setSaving(jobId); setError(""); setNotice("");
+    try {
+      let afterImages: string[] = [];
+      if (status === "COMPLETED") {
+        const files = completionFiles[jobId] || [];
+        if (files.length < 2) throw new Error("Upload at least 2 after-work photos before completing this job.");
+        const formData = new FormData(); files.forEach(file => formData.append("files", file));
+        const uploaded = await apiFetch<Envelope<{url:string}[]>>("/api/v1/marketplace/service-jobs/uploads", getToken, { method: "POST", body: formData });
+        afterImages = uploaded.data.map(item => item.url);
+      }
+      await apiFetch("/api/v1/marketplace/vendors/me/service-jobs/" + jobId, getToken, { method: "PATCH", body: JSON.stringify({ status, ...(status === "COMPLETED" ? { afterImages } : {}) }) });
+      setNotice(status === "COMPLETED" ? "Completion evidence saved. Customer and admin can now compare before-and-after photos." : "Job marked in progress.");
+      await load();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to update service job."); }
+    finally { setSaving(""); }
+  }
+
   const activeWorkers = workers.filter(worker => worker.technicianProfile?.isActive);
   return <main className="min-h-screen bg-[#F7F7F5] pb-10 text-slate-950">
     <header className="border-b border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
@@ -71,6 +92,10 @@ export default function VendorSkillsDashboard() {
       {error && <p role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{error}</p>}
       {notice && <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</p>}
       {loading ? <div className="rounded-2xl bg-white p-10 text-center text-sm text-slate-500">Loading your service workspace…</div> : <>
+        <section className="rounded-2xl border border-slate-200 bg-white p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-black">Paid marketplace service jobs</h2><p className="mt-1 text-xs text-slate-500">Only gateway-confirmed customer payments appear here. Upload at least two completion photos before closing a job.</p></div><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">{serviceJobs.length} paid jobs</span></div>
+          <div className="mt-4 grid gap-3 lg:grid-cols-2">{serviceJobs.length===0?<p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">No paid skill-service jobs yet.</p>:serviceJobs.map(job=><article key={job.id} className="rounded-xl border border-slate-200 p-4"><div className="flex justify-between gap-2"><div><p className="text-xs font-bold text-yellow-700">{job.jobNumber}</p><h3 className="font-black">{job.serviceOffering?.title}</h3></div><span className="text-xs font-bold">{job.status.replaceAll("_"," ")}</span></div><p className="mt-2 text-sm text-slate-600">{job.description}</p><p className="mt-1 text-xs text-slate-500">Customer: {job.customer?.firstName} {job.customer?.lastName} · {job.customer?.phoneNumber || ""}</p><p className="mt-1 text-xs text-slate-500">{job.serviceAddress}</p><div className="mt-3 grid grid-cols-2 gap-2">{job.beforeImages?.map((url:string,i:number)=><img key={"b"+i} src={url.startsWith("http")?url:"https://proptech-mono-repo.onrender.com"+url} alt="Before work" className="h-24 w-full rounded-lg object-cover"/>)}{job.afterImages?.map((url:string,i:number)=><img key={"a"+i} src={url.startsWith("http")?url:"https://proptech-mono-repo.onrender.com"+url} alt="After work" className="h-24 w-full rounded-lg object-cover"/>)}</div>{job.status==="PAID"&&<button disabled={saving===job.id} onClick={()=>void updatePaidServiceJob(job.id,"IN_PROGRESS")} className="mt-3 rounded-lg bg-[#FACC15] px-3 py-2 text-xs font-black">Start job</button>}{job.status==="IN_PROGRESS"&&<div className="mt-3"><label className="block text-xs font-bold">Upload after-work photos (minimum 2)<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e=>setCompletionFiles(v=>({...v,[job.id]:Array.from(e.target.files||[])}))} className="mt-2 block w-full text-xs"/></label><p className="mt-1 text-xs text-slate-500">{(completionFiles[job.id]||[]).length} photo(s) selected</p><button disabled={saving===job.id||(completionFiles[job.id]||[]).length<2} onClick={()=>void updatePaidServiceJob(job.id,"COMPLETED")} className="mt-3 rounded-lg bg-[#FACC15] px-3 py-2 text-xs font-black disabled:opacity-40">{saving===job.id?"Saving…":"Submit completion evidence"}</button></div>}</article>)}</div>
+        </section>
         <section className="grid gap-6 xl:grid-cols-2">
           {vendorProfile?.status === "VERIFIED" ? <form onSubmit={event => { event.preventDefault(); void act("create", "/api/v1/marketplace/vendors/me/services", "POST", { categoryId: form.categoryId, title: form.title.trim(), description: form.description, basePrice: form.basePrice ? Number(form.basePrice) : null, serviceAreas: form.serviceAreas.split(",").map(value => value.trim()).filter(Boolean), }, "Your service listing has been submitted for admin approval."); setForm(value => ({ ...value, title: "", description: "", basePrice: "", serviceAreas: "" })); }} className="rounded-2xl border border-slate-200 bg-white p-5">
             <h2 className="text-lg font-black">List a service or skill</h2><p className="mt-1 text-xs text-slate-500">Only verified vendors can submit a service. Every listing is reviewed by Aviritech before it appears in the marketplace.</p>
