@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { apiFetch } from "@/lib/api";
+import VendorMobileNav from "@/components/vendor/VendorMobileNav";
 import { ArrowLeft, BriefcaseBusiness, Users, Wallet, Wrench } from "lucide-react";
 
 type Envelope<T> = { success: boolean; data: T };
@@ -81,13 +82,13 @@ export default function VendorSkillsDashboard() {
   }
 
   const activeWorkers = workers.filter(worker => worker.technicianProfile?.isActive);
-  return <main className="min-h-screen bg-[#F7F7F5] pb-10 text-slate-950">
+  return <main className="min-h-screen bg-[#F7F7F5] pb-28 text-slate-950">
     <header className="border-b border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
       <div className="flex items-center gap-3"><Link href="/dashboard/vendor" className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200"><ArrowLeft size={18}/></Link><div><p className="text-xs font-bold uppercase tracking-[.18em] text-yellow-700">Aviritech Vendor Workspace</p><h1 className="text-xl font-black sm:text-2xl">Services & Skills</h1></div></div>
       <Link href="/dashboard/vendor/marketplace" className="rounded-xl bg-[#FACC15] px-4 py-3 text-sm font-black text-black">Merchant Store</Link>
     </div></header>
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
-      <section className="rounded-3xl bg-[#111] p-6 text-white sm:p-8"><p className="text-xs font-bold uppercase tracking-[.2em] text-[#FACC15]">Your service business</p><h2 className="mt-2 text-3xl font-black sm:text-4xl">Find work. Build your team. Get jobs done.</h2><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Submit services for admin approval, accept property maintenance requests, manage workers and track job payments.</p></section>
+      <section className="rounded-2xl bg-[#111] p-5 text-white sm:p-7"><p className="text-xs font-bold uppercase tracking-[.2em] text-[#FACC15]">Your service business</p><h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Find work. Build your team. Get jobs done.</h2><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Submit services for admin approval, accept property maintenance requests, manage workers and track job payments.</p></section>
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{[{label:"New requests",value:requests.length,Icon:BriefcaseBusiness},{label:"Accepted jobs",value:jobs.length,Icon:Wrench},{label:"Active workers",value:activeWorkers.length,Icon:Users},{label:"Wage records",value:payments.length,Icon:Wallet}].map(({label,value,Icon})=><div key={label} className="rounded-2xl border border-slate-200 bg-white p-5"><div className="flex justify-between text-sm text-slate-500">{label}<Icon size={19}/></div><p className="mt-3 text-3xl font-black">{value}</p></div>)}</section>
       {error && <p role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{error}</p>}
       {notice && <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</p>}
@@ -115,5 +116,6 @@ export default function VendorSkillsDashboard() {
         <section className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="text-lg font-black">Accepted jobs & worker payments</h2><p className="mt-1 text-xs text-slate-500">{jobs.length} accepted job(s) · {payments.length} wage record(s). Detailed assignment and payment controls remain available in the maintenance workflow.</p></section>
       </>}
     </div>
+    <VendorMobileNav />
   </main>;
 }
