@@ -18,7 +18,7 @@ type Vendor = {
 type Category = { id: string; name: string; slug: string; kind: "PRODUCT" | "SMART_HOME" | "HOME_SERVICE" | "DELIVERY" };
 type Product = {
   id: string; title: string; description: string | null; sku: string | null; price: string | number;
-  currency: string; quantityAvailable: number; status: "DRAFT" | "ACTIVE" | "ARCHIVED";
+  currency: string; quantityAvailable: number; status: "DRAFT" | "PENDING_REVIEW" | "ACTIVE" | "REJECTED" | "ARCHIVED";
   images: string[]; category: { id: string; name: string };
 };
 type VendorOrder = {
