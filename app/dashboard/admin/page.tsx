@@ -311,6 +311,11 @@ export default function AdminDashboard() {
                 }}
               />
               <SidebarItem
+                icon={<ActivityIcon />}
+                label="Marketplace Review"
+                onClick={() => { window.location.href = "/dashboard/admin/marketplace"; }}
+              />
+              <SidebarItem
                 icon={<ShieldIcon />}
                 label="LandVaultX Review"
                 onClick={() => {
