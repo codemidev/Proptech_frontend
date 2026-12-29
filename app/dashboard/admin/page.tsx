@@ -312,6 +312,11 @@ export default function AdminDashboard() {
               />
               <SidebarItem
                 icon={<ActivityIcon />}
+                label="Skills Service Records"
+                onClick={() => { window.location.href = "/dashboard/admin/service-jobs"; }}
+              />
+              <SidebarItem
+                icon={<ActivityIcon />}
                 label="Marketplace Review"
                 onClick={() => { window.location.href = "/dashboard/admin/marketplace"; }}
               />
