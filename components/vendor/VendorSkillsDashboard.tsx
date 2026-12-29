@@ -6,12 +6,14 @@ import { apiFetch } from "@/lib/api";
 import { ArrowLeft, BriefcaseBusiness, Users, Wallet, Wrench } from "lucide-react";
 
 type Envelope<T> = { success: boolean; data: T };
+type VendorProfile = { id: string; businessName: string; status: "PENDING" | "VERIFIED" | "REJECTED" | "SUSPENDED" };
 type Category = { id: string; name: string; kind: string };
 type Service = { id: string; title: string; description?: string | null; basePrice?: string | number | null; status: string; category?: { name?: string } | null };
 const money = (value: string | number) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(Number(value) || 0);
 
 export default function VendorSkillsDashboard() {
   const { getToken } = useAuth();
+  const [vendorProfile, setVendorProfile] = useState<VendorProfile | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [requests, setRequests] = useState<any[]>([]);
@@ -27,7 +29,8 @@ export default function VendorSkillsDashboard() {
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
-      const [requestResult, jobResult, workerResult, paymentResult, categoryResult, serviceResult] = await Promise.all([
+      const [vendorResult, requestResult, jobResult, workerResult, paymentResult, categoryResult, serviceResult] = await Promise.all([
+        apiFetch<Envelope<VendorProfile>>("/api/v1/marketplace/vendors/me", getToken),
         apiFetch<Envelope<any[]>>("/api/v1/vendor-maintenance/requests", getToken),
         apiFetch<Envelope<any[]>>("/api/v1/vendor-maintenance/jobs", getToken),
         apiFetch<Envelope<any[]>>("/api/v1/vendor-maintenance/workers", getToken),
@@ -35,6 +38,7 @@ export default function VendorSkillsDashboard() {
         apiFetch<Envelope<Category[]>>("/api/v1/marketplace/categories", getToken),
         apiFetch<Envelope<Service[]>>("/api/v1/marketplace/vendors/me/services", getToken),
       ]);
+      setVendorProfile(vendorResult.data || null);
       setRequests(requestResult.data || []); setJobs(jobResult.data || []); setWorkers(workerResult.data || []);
       setPayments(paymentResult.data || []); setServices(serviceResult.data || []);
       const eligible = (categoryResult.data || []).filter(item => ["HOME_SERVICE", "SMART_HOME", "DELIVERY"].includes(item.kind));
@@ -68,7 +72,7 @@ export default function VendorSkillsDashboard() {
       {notice && <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</p>}
       {loading ? <div className="rounded-2xl bg-white p-10 text-center text-sm text-slate-500">Loading your service workspace…</div> : <>
         <section className="grid gap-6 xl:grid-cols-2">
-          <form onSubmit={event => { event.preventDefault(); void act("create", "/api/v1/marketplace/vendors/me/services", "POST", { categoryId: form.categoryId, title: form.title.trim(), description: form.description, basePrice: form.basePrice ? Number(form.basePrice) : null, serviceAreas: form.serviceAreas.split(",").map(value => value.trim()).filter(Boolean), }, "Your service listing has been submitted for admin approval."); setForm(value => ({ ...value, title: "", description: "", basePrice: "", serviceAreas: "" })); }} className="rounded-2xl border border-slate-200 bg-white p-5">
+          {vendorProfile?.status === "VERIFIED" ? <form onSubmit={event => { event.preventDefault(); void act("create", "/api/v1/marketplace/vendors/me/services", "POST", { categoryId: form.categoryId, title: form.title.trim(), description: form.description, basePrice: form.basePrice ? Number(form.basePrice) : null, serviceAreas: form.serviceAreas.split(",").map(value => value.trim()).filter(Boolean), }, "Your service listing has been submitted for admin approval."); setForm(value => ({ ...value, title: "", description: "", basePrice: "", serviceAreas: "" })); }} className="rounded-2xl border border-slate-200 bg-white p-5">
             <h2 className="text-lg font-black">List a service or skill</h2><p className="mt-1 text-xs text-slate-500">Only verified vendors can submit a service. Every listing is reviewed by Aviritech before it appears in the marketplace.</p>
             <label className="mt-4 block text-xs font-semibold">Service category<select required value={form.categoryId} onChange={event => setForm(value => ({ ...value, categoryId: event.target.value }))} className="mt-1 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"><option value="">Choose category</option>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
             <label className="mt-3 block text-xs font-semibold">Service name<input required minLength={2} maxLength={160} value={form.title} onChange={event => setForm(value => ({ ...value, title: event.target.value }))} placeholder="e.g. Home electrical repairs" className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm"/></label>
@@ -76,7 +80,7 @@ export default function VendorSkillsDashboard() {
             <div className="mt-3 grid gap-3 sm:grid-cols-2"><label className="block text-xs font-semibold">Starting price (₦, optional)<input type="number" min="0.01" step="0.01" value={form.basePrice} onChange={event => setForm(value => ({ ...value, basePrice: event.target.value }))} className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm"/></label><label className="block text-xs font-semibold">Areas you cover<input value={form.serviceAreas} onChange={event => setForm(value => ({ ...value, serviceAreas: event.target.value }))} placeholder="Ibadan, Ikeja, Lekki" className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm"/></label></div>
             <button disabled={!categories.length || !form.categoryId || !form.title.trim() || saving === "create"} className="mt-4 rounded-xl bg-[#FACC15] px-4 py-3 text-sm font-black text-black disabled:opacity-40">{saving === "create" ? "Saving…" : "Save service listing"}</button>
             {!categories.length && <p className="mt-3 text-xs text-amber-700">No active service categories are configured. An administrator needs to add service categories before listings can be created.</p>}
-          </form>
+          </form> : <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5"><h2 className="text-lg font-black text-amber-950">Vendor verification required</h2><p className="mt-2 text-sm text-amber-900">Only verified vendors can submit products or services for marketplace review. Your current vendor status is {vendorProfile?.status || "not verified"}.</p><Link href="/dashboard/vendor/verification" className="mt-4 inline-flex rounded-xl bg-[#FACC15] px-4 py-3 text-sm font-black text-black">Complete vendor verification</Link></div>}
           <div className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="text-lg font-black">Your service listings</h2><p className="mt-1 text-xs text-slate-500">Manage the services and skills customers can find.</p><div className="mt-4 space-y-3">{services.length === 0 ? <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Your service listings will appear here.</p> : services.map(service => <article key={service.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 p-3"><div><p className="text-sm font-bold">{service.title}</p><p className="mt-1 text-xs text-slate-500">{service.category?.name || "Service"} · {service.basePrice ? money(service.basePrice) : "Price by quote"}</p><p className="mt-1 text-[10px] font-bold text-slate-500">{service.status}</p></div><span className={"rounded-full px-3 py-1 text-[10px] font-bold " + (service.status === "ACTIVE" ? "bg-emerald-50 text-emerald-700" : service.status === "PENDING_REVIEW" ? "bg-amber-50 text-amber-800" : service.status === "REJECTED" ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-600")}>{service.status === "PENDING_REVIEW" ? "Awaiting admin approval" : service.status.replaceAll("_", " ")}</span></article>)}</div></div>
         </section>
         <section className="grid gap-6 xl:grid-cols-2">
