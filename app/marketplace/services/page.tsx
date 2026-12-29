@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "@clerk/nextjs";
 import Link from "next/link";
-import Image from "next/image";
 import { apiFetch, resolveMediaUrl } from "@/lib/api";
 
 type Service = { id: string; slug: string; title: string; description?: string | null; basePrice: string | number | null; images: string[]; serviceAreas: string[]; vendor: { businessName: string }; category: { name: string } };
@@ -46,9 +45,10 @@ export default function MarketplaceServicesPage() {
     return result.data.map(item => item.url);
   }
 
-  async function requestService(event: React.FormEvent) {
+  async function requestService(event: FormEvent) {
     event.preventDefault();
     if (!selected) return;
+    if (!isSignedIn) { setError("Sign in to request and pay for a service."); return; }
     if (photos.length < 2) { setError("Upload at least 2 photos showing the work to be done."); return; }
     setBusy(true); setError(""); setNotice("");
     try {
