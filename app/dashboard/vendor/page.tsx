@@ -5,6 +5,7 @@ import { useAuth } from "@clerk/nextjs";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, BadgeCheck, Boxes, Building2, CheckCircle2, LoaderCircle, Package, Plus, RefreshCw, Save, ShoppingBag, Truck, Wallet } from "lucide-react";
 import { apiFetch, resolveMediaUrl } from "@/lib/api";
+import VendorMobileNav from "@/components/vendor/VendorMobileNav";
 
 type Api<T> = { success: boolean; data: T; message?: string };
 type Vendor = {
@@ -228,8 +229,8 @@ export default function VendorDashboard() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F2F3F0] text-slate-950">
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#10110F]/95 text-white shadow-xl backdrop-blur-xl">
+    <main className="min-h-screen bg-[#F7F7F5] pb-24 text-slate-950 lg:pb-8">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#10110F]/95 text-white shadow-sm backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
           <Link href="/marketplace" className="flex items-center gap-3 font-black tracking-[.12em] text-white">
             <span className="rounded-xl bg-[#FACC15] p-2.5 text-[#111111] shadow-[0_6px_22px_rgba(250,204,21,.18)]"><Building2 size={20} /></span>
@@ -243,21 +244,21 @@ export default function VendorDashboard() {
         </div>
       </header>
       <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
-        <section className="relative mb-6 overflow-hidden rounded-[28px] bg-[#10110F] p-5 text-white shadow-[0_20px_55px_rgba(16,17,15,.16)] sm:p-7 lg:p-9">
-          <div className="absolute inset-0 opacity-[.12]" style={{backgroundImage:"linear-gradient(rgba(255,255,255,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.2) 1px,transparent 1px)",backgroundSize:"32px 32px"}} />
+        <section className="relative mb-6 overflow-hidden rounded-2xl bg-[#111111] p-5 text-white shadow-sm sm:p-7">
+          
           <div className="absolute -right-20 -top-32 h-96 w-96 rounded-full border border-[#FACC15]/20" />
-          <div className="absolute right-8 top-4 h-64 w-64 rounded-full bg-[#FACC15]/10 blur-3xl" />
+          
           <div className="relative flex min-h-[170px] items-center justify-between gap-5">
             <div className="max-w-2xl">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.07] px-3 py-1.5 text-[9px] font-black uppercase tracking-[.22em] text-[#FACC15]"><span className="h-1.5 w-1.5 rounded-full bg-[#FACC15] shadow-[0_0_10px_#FACC15]" /> Vendor command centre</div>
-              <h1 className="text-3xl font-black tracking-[-.045em] sm:text-4xl lg:text-5xl">{vendor?.businessName || "Your business"}</h1>
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.07] px-3 py-1.5 text-[9px] font-black uppercase tracking-[.22em] text-[#FACC15]"><span className="h-1.5 w-1.5 rounded-full bg-[#FACC15] shadow-[0_0_10px_#FACC15]" /> Vendor workspace</div>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{vendor?.businessName || "Your business"}</h1>
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-bold text-white/80">{vendor?.status?.replaceAll("_"," ") || "Loading profile"}</span>
                 <span className="rounded-full bg-[#FACC15] px-3 py-1.5 text-[10px] font-black text-[#111111]">Aviritech PropTech</span>
               </div>
             </div>
             <div className="relative hidden h-48 w-60 shrink-0 items-center justify-center sm:flex">
-              <div className="absolute h-44 w-44 rounded-full border border-dashed border-[#FACC15]/35 animate-[spin_28s_linear_infinite]" />
+              <div className="absolute h-44 w-44 rounded-full border border-dashed border-[#FACC15]/35 " />
               <div className="absolute h-32 w-32 rounded-full border border-white/10" />
               <div className="absolute h-24 w-24 rotate-12 rounded-[28px] bg-gradient-to-br from-[#FACC15] to-[#D69E00] shadow-[0_18px_55px_rgba(250,204,21,.24)]" />
               <div className="relative grid h-20 w-20 place-items-center rounded-[24px] bg-[#10110F] text-[#FACC15] shadow-2xl"><Boxes size={38} strokeWidth={1.5} /></div>
@@ -273,7 +274,7 @@ export default function VendorDashboard() {
             {label:"Customer orders",value:orders.length,icon:ShoppingBag},
             {label:"Payment reviews",value:payments.filter(p=>p.status==="PROOF_SUBMITTED").length,icon:Wallet},
             {label:"Active listings",value:products.filter(p=>p.status==="ACTIVE").length,icon:CheckCircle2},
-          ].map(({label,value,icon:Icon})=><div key={label} className="group relative overflow-hidden rounded-[20px] border border-slate-200/80 bg-white p-4 shadow-[0_8px_28px_rgba(15,23,42,.04)] transition hover:-translate-y-1 hover:shadow-xl sm:p-5"><div className="absolute -right-5 -top-7 h-24 w-24 rounded-full bg-[#FACC15]/15 blur-xl transition group-hover:scale-150"/><div className="relative flex items-start justify-between gap-2"><div><p className="text-[10px] font-black uppercase tracking-[.15em] text-slate-500">{label}</p><p className="mt-3 text-3xl font-black tracking-[-.05em]">{value}</p></div><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#FFF5CC] text-[#806000]"><Icon size={19}/></span></div><div className="absolute bottom-0 left-0 h-[3px] w-full bg-gradient-to-r from-[#FACC15] to-transparent"/></div>)}
+          ].map(({label,value,icon:Icon})=><div key={label} className="group relative overflow-hidden rounded-[20px] border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5"><div className="absolute -right-5 -top-7 h-24 w-24 rounded-full bg-[#FACC15]/15 blur-xl transition group-hover:scale-150"/><div className="relative flex items-start justify-between gap-2"><div><p className="text-[10px] font-black uppercase tracking-[.15em] text-slate-500">{label}</p><p className="mt-3 text-3xl font-black tracking-[-.05em]">{value}</p></div><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#FFF5CC] text-[#806000]"><Icon size={19}/></span></div><div className="absolute bottom-0 left-0 h-[3px] w-full bg-[#FACC15]"/></div>)}
         </div>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#8B6A00]">Finance & payouts</p><h2 className="mt-1 text-2xl font-black tracking-tight">Receiving account</h2></div>
@@ -418,6 +419,7 @@ export default function VendorDashboard() {
           </div>
         </div>
       )}
+      <VendorMobileNav />
     </main>
   );
 }
