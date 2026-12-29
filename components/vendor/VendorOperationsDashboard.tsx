@@ -302,7 +302,7 @@ export default function VendorOperationsDashboard() {
               </div>
               <div className="hidden lg:block"><p className="text-xs font-medium text-slate-500">Your business / {heading}</p></div>
               <div className="ml-auto flex items-center gap-2">
-                <a href="/dashboard/vendor/services" className="inline-flex h-10 items-center rounded-xl bg-[#FFF5CC] px-3 text-xs font-bold text-[#705300] hover:bg-[#FACC15]">Services & Skills</a>
+                <a href="/dashboard/vendor" className="hidden h-10 items-center rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 sm:inline-flex">Overview</a><a href="/dashboard/vendor/services" className="inline-flex h-10 items-center rounded-xl bg-[#FFF5CC] px-3 text-xs font-bold text-[#705300] hover:bg-[#FACC15]">Services</a><a href="/dashboard/vendor/verification" className="hidden h-10 items-center rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 sm:inline-flex">Verification</a>
                 <a href="/dashboard/rider" className="hidden h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 sm:flex"><Truck size={15} /> Delivery team</a>
                 <button className="hidden h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-600 sm:flex"><Search size={15} /> Search</button>
                 <button className="relative grid h-10 w-10 place-items-center rounded-xl border border-slate-200 text-slate-600" aria-label="Notifications"><Bell size={18} /><span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#FACC15] ring-2 ring-white" /></button>
@@ -313,15 +313,15 @@ export default function VendorOperationsDashboard() {
           </header>
 
           <div className="px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
-            <section className="relative mb-5 min-h-[190px] overflow-hidden rounded-[28px] bg-[#10110F] p-5 text-white shadow-[0_18px_50px_rgba(16,17,15,.16)] sm:min-h-[218px] sm:p-7 lg:p-8">
-              <div className="absolute inset-0 opacity-[0.13]" style={{backgroundImage:"linear-gradient(rgba(255,255,255,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.2) 1px,transparent 1px)",backgroundSize:"34px 34px"}} />
-              <div className="absolute -right-16 -top-28 h-80 w-80 rounded-full border border-[#FACC15]/20" />
-              <div className="absolute -right-5 -top-16 h-64 w-64 rounded-full border border-[#FACC15]/20" />
-              <div className="absolute right-10 top-8 h-44 w-44 rounded-full bg-[#FACC15]/10 blur-3xl" />
+            <section className="relative mb-5 min-h-[190px] overflow-hidden rounded-2xl bg-[#111111] p-5 text-white shadow-sm sm:min-h-[218px] sm:p-7 lg:p-8">
+              
+              
+              
+              
               <div className="relative z-10 flex min-h-[145px] items-center justify-between gap-4">
                 <div className="max-w-xl">
-                  <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.2em] text-[#FACC15]"><span className="h-1.5 w-1.5 rounded-full bg-[#FACC15] shadow-[0_0_10px_#FACC15]" /> Vendor command centre</div>
-                  <h1 className="max-w-lg text-3xl font-black tracking-[-0.045em] sm:text-4xl lg:text-[2.8rem]">{heading}</h1>
+                  <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.2em] text-[#FACC15]"><span className="h-1.5 w-1.5 rounded-full bg-[#FACC15] shadow-[0_0_10px_#FACC15]" /> Warehouse & dispatch</div>
+                  <h1 className="max-w-lg text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">{heading}</h1>
                   <div className="mt-5 flex flex-wrap gap-2">
                     <a href="/dashboard/vendor/marketplace" className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-white px-4 text-xs font-bold text-[#111111] transition hover:bg-[#FACC15]"><Package size={15} /> My Store</a>
                     <button onClick={() => { setActionError(""); setModal(section === "dispatch" ? "dispatch" : section === "inventory" ? "receive" : "warehouse"); }} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#FACC15] px-4 text-xs font-black text-[#111111] shadow-[0_8px_22px_rgba(250,204,21,.18)] transition hover:bg-[#ffe16b]"><Plus size={16} /> Create new</button>
