@@ -217,7 +217,7 @@ export default function MarketplaceShopPage() {
           <Link href="/dashboard" aria-label="Aviritech dashboard" className="inline-flex items-center">
             <img src="https://res.cloudinary.com/dcgghkk7q/image/upload/v1759998893/Aviritech_white_text_on_black_background-removebg-preview_1_xlhuzw.png" alt="Aviritech" className="h-10 w-auto max-w-[170px] object-contain"/>
           </Link>
-          <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-3 py-2 text-sm font-semibold text-white transition hover:border-yellow-400 hover:text-yellow-300"><ArrowLeft size={16}/>Dashboard</Link>
+          <div className="flex items-center gap-2"><Link href="/marketplace/services" className="rounded-lg bg-[#FACC15] px-3 py-2 text-sm font-bold text-black">Services & Skills</Link>          <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-3 py-2 text-sm font-semibold text-white transition hover:border-yellow-400 hover:text-yellow-300"><ArrowLeft size={16}/>Dashboard</Link></div>
         </div>
       </header>
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
