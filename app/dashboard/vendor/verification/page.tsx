@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { apiFetch } from "@/lib/api";
+import VendorMobileNav from "@/components/vendor/VendorMobileNav";
 
 type VendorKyc = {
   id: string;
@@ -79,10 +80,10 @@ export default function VendorVerificationPage() {
   const verified = record?.kycStatus === "VERIFIED" && record.status === "VERIFIED";
   const key = record?.verificationCode ? `AVIRITECH-VENDOR:${record.verificationCode}` : "";
 
-  return <main className="min-h-screen bg-[#f7f7f5] p-4 text-slate-900 sm:p-8">
+  return <main className="min-h-screen bg-[#F7F7F5] px-4 pt-4 pb-28 text-slate-900 sm:p-8 sm:pb-28">
     <div className="mx-auto max-w-3xl space-y-6">
       <Link href="/dashboard/vendor" className="text-sm font-semibold text-slate-600 hover:text-black">← Vendor dashboard</Link>
-      <header className="rounded-2xl bg-[#111827] p-6 text-white">
+      <header className="rounded-2xl bg-[#111111] p-5 text-white sm:p-7">
         <p className="text-xs font-bold uppercase tracking-[.2em] text-yellow-400">AVIRITECH PROPTECH</p>
         <h1 className="mt-2 text-2xl font-black">Vendor identity verification</h1>
         <p className="mt-2 text-sm text-slate-300">Verify your business identity to unlock vendor services, product listings and dispatch operations.</p>
@@ -118,5 +119,6 @@ export default function VendorVerificationPage() {
         </form>}
       </> : <p className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Your vendor profile has not been created yet. Apply as a vendor first, then return here to verify your business.</p>}
     </div>
+    <VendorMobileNav />
   </main>;
 }
